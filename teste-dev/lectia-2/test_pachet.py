@@ -22,6 +22,7 @@ def test_arhiva_contine_exact_pachetul():
         p.relative_to(PACHET).as_posix()
         for p in PACHET.rglob("*")
         if p.is_file() and "__pycache__" not in p.parts
+        and p.suffix != ".pyc" and p.name != ".DS_Store"
     )
     with zipfile.ZipFile(ZIP) as z:
         nume = z.namelist()
@@ -40,10 +41,10 @@ def test_agents_md_are_regulile():
         assert cerut in text, cerut
 
 
-def test_fara_liniuta_de_dialog():
+def test_fara_liniuta_de_dialog_si_fara_adrese_externe():
     fisiere = [
         p for p in PACHET.rglob("*")
-        if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"
+        if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc" and p.name != ".DS_Store"
     ]
     assert fisiere
     for p in fisiere:
@@ -51,7 +52,7 @@ def test_fara_liniuta_de_dialog():
             text = p.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        assert "—" not in text and "–" not in text, p
+        assert "\u2014" not in text and "\u2013" not in text, p
         assert "http://" not in text and "https://" not in text, p
 
 

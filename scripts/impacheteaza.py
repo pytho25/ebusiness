@@ -14,6 +14,7 @@ def fisiere():
     gasite = [
         p for p in PACHET.rglob("*")
         if p.is_file() and "__pycache__" not in p.relative_to(PACHET).parts
+        and p.suffix != ".pyc" and p.name != ".DS_Store"
     ]
     return sorted(gasite, key=lambda p: p.relative_to(PACHET).as_posix())
 

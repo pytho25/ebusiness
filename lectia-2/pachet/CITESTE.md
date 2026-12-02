@@ -2,14 +2,14 @@
 
 Ai nevoie de Python 3.11 sau mai nou și de Pi (agentul de cod din terminal).
 
-1. Dezarhivează `pachet.zip` într-un folder și deschide un terminal în el.
+1. Deschide un terminal în folderul lecției.
 2. Creează mediul `.venv`.
    - macOS: `python3 -m venv .venv`
    - Windows: `py -m venv .venv`
 3. Instalează bibliotecile.
    - macOS: `.venv/bin/python -m pip install -r requirements.txt`
    - Windows: `.venv\Scripts\python.exe -m pip install -r requirements.txt`
-4. Copiază `camara_sablon.py` sub numele `camara.py` și lipește în el funcțiile din lecție.
+4. `camara.py` este deja în folder. Nu-l crea din nou și nu-l suprascrie.
 5. Verifică testele.
    - macOS: `.venv/bin/python -m pytest teste -q`
    - Windows: `.venv\Scripts\python.exe -m pytest teste -q`
