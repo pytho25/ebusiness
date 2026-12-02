@@ -104,3 +104,77 @@ kbd{font-family:var(--mono);font-size:.8em;border:1px solid var(--muted);border-
   .bar{flex-wrap:wrap;gap:.4rem}.rail{flex-basis:100%;order:2}.tools{flex:1;justify-content:flex-start}
   .nav .btn span{display:none}
 }
+
+/* exercitii fara cod (stilul activitatilor din Lectia 1) */
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:.6rem;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;min-width:0}
+.ex.rezolvat{border-color:var(--plus)}
+.ex-antet{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.ex-badge{display:none;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--plus);border:1px solid var(--plus);border-radius:2rem;padding:.05rem .55rem}
+.ex.rezolvat .ex-badge{display:inline-block}
+.ex-corp{display:flex;flex-direction:column;gap:.7rem;min-width:0}
+.ex-intrebare{font-weight:600}
+.ex-cod{font-family:var(--mono);font-size:.9rem;background:var(--sunk);border-radius:.4rem;padding:.6rem .8rem;margin:0;white-space:pre-wrap;overflow-x:auto}
+.ex-fb{min-height:1.2em;font-size:.9rem;color:var(--muted)}
+.ex-fb.ok{color:var(--plus);font-weight:600}.ex-fb.bad{color:var(--minus);font-weight:600}
+.ex-rez,.ex-rez-val{font-family:var(--mono);font-weight:600}
+.ex-rez-val{color:var(--plus)}
+.ex-gresit{border-color:var(--minus)!important;border-style:dashed!important}
+.ex .ok{border-color:var(--plus)}
+.ex .btn.ex-verifica{align-self:flex-start}
+.ex [aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+
+/* alegere */
+.opts{display:flex;flex-direction:column;gap:.4rem}
+.opt{display:flex;gap:.6rem;align-items:baseline;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:.5rem;padding:.45rem .7rem;cursor:pointer}
+.opt:hover{background:var(--sunk)}
+.opt-k{font-family:var(--mono);font-weight:700;color:var(--muted)}
+.opt.ok{border-color:var(--plus)}.opt.bad{border-color:var(--minus);border-style:dashed}
+
+/* cosuri */
+.cosuri{display:flex;flex-direction:column;gap:.7rem}
+.cosuri-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.6rem}
+.cos{border:2px dashed var(--line);border-radius:.5rem;padding:.5rem;display:flex;flex-wrap:wrap;gap:.4rem;align-content:flex-start;min-height:3.2rem}
+.cos-nume{width:100%;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.cos-pool{border-style:solid;background:var(--sunk)}
+.carton,.piesa{border:2px solid var(--line);background:var(--surface);border-radius:.4rem;padding:.25rem .7rem;font-family:var(--mono);font-size:.88rem;cursor:pointer}
+.carton[draggable="true"],.piesa[draggable="true"],.linie[draggable="true"]{cursor:grab}
+
+/* ordine */
+.linii{display:flex;flex-direction:column;gap:.35rem}
+.linie{text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:.4rem;padding:.4rem .7rem;font-family:var(--mono);font-size:.9rem;cursor:pointer}
+
+/* potrivire */
+.potrivire{display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1.2rem}
+.p-col{display:flex;flex-direction:column;gap:.4rem}
+.p-stanga,.p-dreapta{text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:.4rem;padding:.4rem .7rem;cursor:pointer}
+.p-stanga{font-family:var(--mono);font-size:.9rem}
+.p-dreapta.legat{border-color:var(--accent)}
+
+/* click */
+.celula,.chip{border:2px solid var(--line);background:var(--surface);border-radius:.4rem;padding:.2rem .6rem;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.linii-cod{display:flex;flex-direction:column;padding:.4rem 0}
+button.linie-cod{text-align:left;border:0;background:transparent;border-radius:.3rem;padding:.15rem .8rem;font-family:var(--mono);font-size:.9rem;cursor:pointer;white-space:pre}
+button.linie-cod:hover{background:var(--surface)}
+button.linie-cod.ok{outline:2px solid var(--plus)}
+div.linie-cod{padding:.15rem .8rem;white-space:pre}
+div.linie-cod.activa{background:var(--mark);color:#0E1A2B}
+.ex-tabel{border-collapse:collapse}
+.ex-tabel th,.ex-tabel td{border:1px solid var(--line);padding:.15rem .4rem;text-align:left}
+
+/* gol */
+.gol{border:2px dashed var(--accent);background:var(--surface);border-radius:.3rem;padding:0 .35rem;font-family:var(--mono);font-size:inherit;cursor:pointer}
+.gol.plin{border-style:solid}
+.piese{display:flex;flex-wrap:wrap;gap:.4rem}
+
+/* glisor, pas, copiere */
+.glisoare{display:flex;flex-direction:column;gap:.5rem}
+.glisor{display:grid;grid-template-columns:6rem 1fr 4rem;gap:.6rem;align-items:center}
+.glisor-nume{font-family:var(--mono)}
+.glisor-val{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.glisor input{accent-color:var(--accent);width:100%}
+.ex-vars{min-height:2rem}
+.ex-iesire{font-family:var(--mono)}
+.ex-bifa{display:flex;gap:.4rem;align-items:center;cursor:pointer}
+.ex-bifa input{width:1.1rem;height:1.1rem;accent-color:var(--plus)}
+@media (max-width:700px){.potrivire{grid-template-columns:1fr}.glisor{grid-template-columns:4.5rem 1fr 3rem}}

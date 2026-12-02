@@ -59,3 +59,33 @@ def folder_lucru(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     yield tmp_path
     _uita_module_lucru()
+
+
+RADACINA = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture(scope="session")
+def pagina_exercitii():
+    """Serveste radacina repository-ului (pagina de proba refera /lectia-2/assets/...); intoarce adresa paginii."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", str(RADACINA)],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    adresa = f"http://127.0.0.1:{port}/teste-dev/lectia-2/pagini/exercitii.html"
+    try:
+        for _ in range(100):
+            try:
+                urllib.request.urlopen(adresa, timeout=1).close()
+                break
+            except OSError:
+                time.sleep(0.05)
+        else:
+            raise RuntimeError("serverul de test nu a pornit")
+        yield adresa
+    finally:
+        proc.terminate()
+        proc.wait(timeout=5)
