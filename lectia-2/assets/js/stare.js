@@ -14,7 +14,16 @@ function citeste(depozit) {
   }
 }
 
-export function creeazaStare(depozit = globalThis.localStorage) {
+// Accesul la localStorage poate arunca (date de site blocate, iframe izolat).
+function depozitImplicit() {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+export function creeazaStare(depozit = depozitImplicit()) {
   let date = citeste(depozit);
   const ascultatori = [];
 

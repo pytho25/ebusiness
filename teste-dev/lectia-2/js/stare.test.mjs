@@ -61,6 +61,23 @@ test("depozit undefined: merge in memorie", () => {
   assert.equal(stare.ia("ecran", "gol"), "gol");
 });
 
+test("localStorage global al carui getter arunca: merge in memorie, nu arunca", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    get() { throw new Error("SecurityError"); },
+    configurable: true,
+  });
+  try {
+    let stare;
+    assert.doesNotThrow(() => { stare = creeazaStare(); });
+    stare.pune("ecran", "proba-2");
+    assert.equal(stare.ia("ecran"), "proba-2");
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, "localStorage", descriptor);
+    else delete globalThis.localStorage;
+  }
+});
+
 test("laSchimbare este chemat cu cheia schimbata", () => {
   const stare = creeazaStare(depozitFals());
   const apeluri = [];

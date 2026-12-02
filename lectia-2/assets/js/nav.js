@@ -1,11 +1,6 @@
 // Navigarea intre ecrane. Partea pura (urmatorul, anterior, indiceValid) nu atinge DOM-ul;
 // initNav leaga pagina de ea. Starea (ecranul curent) vine din stare.js.
 
-export function indiceValid(ids, id) {
-  const i = ids.indexOf(id);
-  return i < 0 ? 0 : i;
-}
-
 export function urmatorul(ids, id) {
   if (!ids.includes(id)) return ids[0];
   return ids[Math.min(ids.indexOf(id) + 1, ids.length - 1)];
