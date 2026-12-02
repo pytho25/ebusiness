@@ -1,4 +1,9 @@
+import base64
 from pathlib import Path
+
+from playwright.sync_api import expect
+
+from solutii import SABLON, SOLUTII, compune
 
 EM = chr(0x2014)
 EN = chr(0x2013)
@@ -291,3 +296,294 @@ def test_exercitiile_se_monteaza_fara_erori(page, pagina_exercitii):
     assert page.locator(".ex").count() == 9
     assert page.locator(".ex.montat").count() == 9
     assert erori == []
+
+
+# ---------- Python in pagina (Pyodide in worker) ----------
+
+# Pyodide, pandas si matplotlib se incarca in cateva secunde; pe o masina lenta, mai mult.
+TIMP_PYTHON = 180_000
+MESAJ_TIMP = "Codul a rulat prea mult și a fost oprit. Verifică buclele."
+COD_SEPTEMBRIE = (
+    "import pandas as pd\n"
+    'df = pd.read_csv("date/camara_saptamanal.csv")\n'
+    'round(df[df.luna == "septembrie"].contributie.sum() - 10000, 2)'
+)
+
+
+def deschide_python(page, adresa):
+    page.goto(adresa)
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    page.wait_for_function("window.gata === true", timeout=10_000)
+    page.set_default_timeout(TIMP_PYTHON)
+
+
+def in_pagina(page, corp, arg=None):
+    """Ruleaza in pagina corpul unei functii async cu argumentul `a`, cel mult TIMP_PYTHON.
+
+    page.evaluate nu are limita de timp: fara ea, o promisiune care nu se rezolva ar bloca suita.
+    """
+    return page.evaluate(
+        "async (a) => Promise.race([(async () => {" + corp + "})(), new Promise((_, r) => "
+        f"setTimeout(() => r(new Error('proba a depasit timpul')), {TIMP_PYTHON}))])",
+        arg,
+    )
+
+
+def asteapta_python(page, python="window.py"):
+    """Asteapta incarcarea pornita (sau o porneste); daca pica, testul arata de ce."""
+    eroare = in_pagina(page, f"try {{ await {python}.porneste(); return null; }} catch (e) {{ return String(e); }}")
+    assert eroare is None, eroare
+
+
+def ruleaza(page, cod):
+    asteapta_python(page)
+    return in_pagina(page, "return window.py.ruleaza(a);", cod)
+
+
+def ruleaza_testele(page, camara, functie):
+    asteapta_python(page)
+    return in_pagina(page, "return window.py.testeaza(a[0], a[1]);", [camara, functie])
+
+
+def test_python_calculeaza_rezultatul_din_lectia_1(page, pagina_python):
+    deschide_python(page, pagina_python)
+    assert page.evaluate("window.py.stare()") == "neincarcat"
+    stari = in_pagina(
+        page,
+        "const s = []; window.py.laSchimbare((x) => s.push(x)); "
+        "await Promise.all([window.py.porneste(), window.py.porneste()]); await window.py.porneste(); return s;",
+    )
+    assert stari == ["incarca", "gata"]
+    r = ruleaza(page, COD_SEPTEMBRIE)
+    assert r == {"ok": True, "stdout": "", "valoare": "18088.0", "eroare": None, "imagini": []}
+    r = ruleaza(page, 'print("salut")\nprint(2 + 3)')
+    assert r["ok"] is True
+    assert r["stdout"] == "salut\n5\n"
+    assert r["valoare"] is None
+    # fiecare rulare porneste cu variabile curate
+    r = ruleaza(page, "df")
+    assert r["ok"] is False
+    assert "NameError" in r["eroare"]
+
+
+def test_bucla_infinita_este_oprita_si_urmatoarea_rulare_merge(page, pagina_python):
+    deschide_python(page, pagina_python)
+    r = in_pagina(
+        page,
+        """
+        const p = window.creeazaPython({ timpMs: 3000 });
+        await p.porneste();
+        const t0 = performance.now();
+        const bucla = await p.ruleaza("while True: pass");
+        const durata = performance.now() - t0;
+        const dupa = await p.ruleaza("1 + 1");
+        return { bucla, durata, dupa, stare: p.stare() };
+        """,
+    )
+    assert r["bucla"]["ok"] is False
+    assert "prea mult" in r["bucla"]["eroare"]
+    assert r["bucla"]["eroare"] == MESAJ_TIMP
+    assert 2900 <= r["durata"] < 15000
+    assert r["dupa"]["ok"] is True
+    assert r["dupa"]["valoare"] == "2"
+    assert r["stare"] == "gata"
+
+
+def test_eroarea_arata_linia_studentului(page, pagina_python):
+    deschide_python(page, pagina_python)
+    r = ruleaza(page, "x = 1\ny = x + nedefinit")
+    assert r["ok"] is False
+    assert "NameError" in r["eroare"]
+    assert "linia 2" in r["eroare"]
+    assert r["valoare"] is None
+    # eroarea ridicata adanc in pandas arata tot linia din codul studentului
+    r = ruleaza(page, 'import pandas as pd\n\npd.read_csv("nu_exista.csv")')
+    assert r["ok"] is False
+    assert "FileNotFoundError" in r["eroare"]
+    assert "linia 3" in r["eroare"]
+    r = ruleaza(page, "a = 1\nb = (\n")
+    assert r["ok"] is False
+    assert "SyntaxError" in r["eroare"]
+    assert "linia 2" in r["eroare"]
+
+
+def test_grafic_matplotlib_iese_ca_imagine(page, pagina_python):
+    deschide_python(page, pagina_python)
+    r = ruleaza(page, 'import matplotlib.pyplot as plt\nplt.bar(["Email", "Direct"], [3, 5])\nprint("gata")')
+    assert r["ok"] is True
+    assert r["stdout"] == "gata\n"
+    assert len(r["imagini"]) == 1
+    assert r["imagini"][0].startswith("data:image/png;base64,")
+    png = base64.b64decode(r["imagini"][0].split(",", 1)[1])
+    assert png[:8] == b"\x89PNG\r\n\x1a\n"
+    # figurile sunt inchise dupa citire
+    r = ruleaza(page, "import matplotlib.pyplot as plt\nlen(plt.get_fignums())")
+    assert r["valoare"] == "0"
+    assert r["imagini"] == []
+
+
+def test_testeaza_cu_solutiile_trece_si_cu_sablonul_pica(page, pagina_python):
+    deschide_python(page, pagina_python)
+    solutie = compune(SOLUTII)
+    sablon = SABLON.read_text(encoding="utf-8")
+    r = ruleaza_testele(page, solutie, "rezultat_lunar")
+    assert r["ok"] is True
+    assert [t["nume"] for t in r["teste"]] == [
+        "test_rezultat_lunar__septembrie",
+        "test_rezultat_lunar__noiembrie",
+        "test_rezultat_lunar__octombrie",
+    ]
+    assert all(t["trecut"] for t in r["teste"])
+    assert r["teste"][0]["descriere"] == "Septembrie dă 18.088 lei, ca în Lecția 1."
+    # codul nou se vede la fiecare apel: sablonul pica dupa solutie
+    r = ruleaza_testele(page, sablon, "rezultat_lunar")
+    assert r["ok"] is False
+    assert len(r["teste"]) == 3
+    assert not any(t["trecut"] for t in r["teste"])
+    assert all("nu este terminată" in t["mesaj"] for t in r["teste"])
+    # si solutia trece din nou dupa sablon, pentru toate functiile
+    for functie in ("rezultat_lunar", "venit_pe_canal", "rata_conversie", "grafic_canale"):
+        r = ruleaza_testele(page, solutie, functie)
+        assert r["ok"] is True, (functie, r)
+        assert r["teste"], functie
+    assert ruleaza_testele(page, solutie, "nu_exista") == {"ok": False, "teste": []}
+
+
+def test_sintaxa_stricata_nu_arunca(page, pagina_python):
+    deschide_python(page, pagina_python)
+    r = ruleaza_testele(page, "def f(:\n", "rezultat_lunar")
+    assert r["ok"] is False
+    assert len(r["teste"]) == 1
+    assert r["teste"][0]["trecut"] is False
+    assert "SyntaxError" in r["teste"][0]["mesaj"]
+    # workerul ramane bun de folosit
+    assert ruleaza_testele(page, compune(SOLUTII), "rezultat_lunar")["ok"] is True
+
+
+def test_incarcarea_esuata_arata_mesaj_si_reincercare(page, pagina_python):
+    page.route("**/pyodide.asm.wasm", lambda route: route.abort())
+    deschide_python(page, pagina_python)
+    cod = page.locator("[data-id='t-cod']")
+    page.evaluate("() => { window.py.porneste().catch(() => {}); }")
+    page.wait_for_function("window.py.stare() === 'eroare'")
+    expect(cod.locator(".ex-py-stare")).to_contain_text("nu s-a putut încărca")
+    expect(cod.get_by_role("button", name="Încearcă din nou")).to_be_visible()
+    expect(cod.get_by_role("button", name="Rulează")).to_have_count(0)
+    # un exercitiu fara Python merge normal
+    page.locator("[data-id='t-alegere'] .opt[data-i='1']").click()
+    assert rezolvat(page, "t-alegere") is True
+    # cu reteaua refacuta, reincercarea porneste Python si exercitiul se poate rula
+    page.unroute("**/pyodide.asm.wasm")
+    cod.get_by_role("button", name="Încearcă din nou").click()
+    asteapta_python(page)
+    cod.get_by_role("button", name="Rulează").click()
+    expect(cod.locator(".ex-fb")).to_contain_text("Corect", timeout=TIMP_PYTHON)
+    assert rezolvat(page, "t-cod") is True
+
+
+def test_wasm_stricat_da_eroare_in_loc_de_asteptare(page, pagina_python):
+    page.route(
+        "**/pyodide.asm.wasm",
+        lambda route: route.fulfill(status=200, content_type="application/wasm", body=b"nu este wasm"),
+    )
+    deschide_python(page, pagina_python)
+    page.evaluate("() => { window.py.porneste().catch(() => {}); }")
+    page.wait_for_function("window.py.stare() === 'eroare'", timeout=30_000)
+    # o rulare cere din nou pornirea, care pica la fel: raspunsul vine, cu mesaj
+    r = in_pagina(page, "return window.py.ruleaza('1 + 1');")
+    assert r["ok"] is False
+    assert "nu s-a putut încărca" in r["eroare"]
+    assert page.evaluate("window.py.stare()") == "eroare"
+
+
+def test_exercitiul_cod_ruleaza_arata_eroarea_si_verifica(page, pagina_python):
+    deschide_python(page, pagina_python)
+    cod = page.locator("[data-id='t-cod']")
+    expect(cod.get_by_role("button", name="Pornește Python")).to_be_visible()
+    cod.get_by_role("button", name="Pornește Python").click()
+    asteapta_python(page)
+    editor = cod.locator("textarea")
+    editor.fill("1 + 1")
+    cod.get_by_role("button", name="Rulează").click()
+    expect(cod.locator(".ex-valoare")).to_have_text("2", timeout=TIMP_PYTHON)
+    expect(cod.locator(".ex-fb")).to_contain_text("nu este cel așteptat", timeout=TIMP_PYTHON)
+    assert rezolvat(page, "t-cod") is None
+    editor.fill("x = (")
+    cod.get_by_role("button", name="Rulează").click()
+    expect(cod.locator(".ex-eroare")).to_contain_text("SyntaxError", timeout=TIMP_PYTHON)
+    expect(cod.locator(".ex-eroare")).to_contain_text("linia 1", timeout=TIMP_PYTHON)
+    assert rezolvat(page, "t-cod") is None
+    editor.fill('print("18088.0")')
+    cod.get_by_role("button", name="Rulează").click()
+    expect(cod.locator(".ex-stdout")).to_have_text("18088.0", timeout=TIMP_PYTHON)
+    expect(cod.locator(".ex-fb")).to_contain_text("Corect", timeout=TIMP_PYTHON)
+    assert rezolvat(page, "t-cod") is True
+
+
+def test_constructor_genereaza_linia_si_arata_tabelul(page, pagina_python):
+    deschide_python(page, pagina_python)
+    asteapta_python(page)
+    ex = page.locator("[data-id='t-constructor']")
+    expect(ex.locator(".ex-linie")).to_have_text('df.groupby("___")["___"].___()')
+    ex.locator("select[data-nume='grupeaza']").select_option("luna")
+    ex.locator("select[data-nume='coloana']").select_option("contributie")
+    ex.locator("select[data-nume='operatie']").select_option("mean")
+    expect(ex.locator(".ex-linie")).to_have_text('df.groupby("luna")["contributie"].mean()')
+    ex.get_by_role("button", name="Rulează").click()
+    expect(ex.locator(".ex-valoare")).to_contain_text("septembrie", timeout=TIMP_PYTHON)
+    assert rezolvat(page, "t-constructor") is None
+    ex.locator("select[data-nume='operatie']").select_option("sum")
+    expect(ex.locator(".ex-linie")).to_have_text('df.groupby("luna")["contributie"].sum()')
+    ex.get_by_role("button", name="Rulează").click()
+    for cifra in ("28088", "20203.09", "16758.05"):
+        expect(ex.locator(".ex-valoare")).to_contain_text(cifra, timeout=TIMP_PYTHON)
+    expect(ex.locator(".ex-fb")).to_contain_text("Corect", timeout=TIMP_PYTHON)
+    assert rezolvat(page, "t-constructor") is True
+
+
+def test_python_nu_cere_nimic_din_afara_site_ului(page, pagina_python):
+    cereri = []
+    erori = []
+    page.on("request", lambda r: cereri.append(r.url))
+    page.on("console", lambda m: erori.append(m.text) if m.type in ("error", "warning") else None)
+    page.on("pageerror", lambda e: erori.append(str(e)))
+    deschide_python(page, pagina_python)
+    r = ruleaza(page, "import pandas, matplotlib\nimport matplotlib.pyplot as plt\nplt.plot([1, 2])\n1")
+    assert r["ok"] is True
+    origine = pagina_python.split("teste-dev/")[0]
+    for sfarsit in ("pyodide.asm.wasm", "python_stdlib.zip", ".whl", "camara_saptamanal.csv", "test_camara.py"):
+        assert any(u.endswith(sfarsit) for u in cereri), sfarsit
+    straine = [
+        u for u in cereri if not (u.startswith(origine) or u.startswith("data:") or u.startswith("blob:"))
+    ]
+    assert straine == []
+    assert erori == []
+
+
+def test_python_porneste_la_intrarea_in_actul_1(page, site):
+    page.goto(site)
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    page.set_default_timeout(TIMP_PYTHON)
+    acte = page.evaluate("[...document.querySelectorAll('main .screen')].map(s => s.dataset.act)")
+    ids = page.evaluate("[...document.querySelectorAll('main .screen')].map(s => s.dataset.id)")
+    primul = acte.index("1")
+    assert primul > 0
+    indicator = page.locator("#stare-python")
+    for _ in range(primul - 1):
+        page.click("#bInainte")
+    assert ecran_vizibil(page) == [ids[primul - 1]]
+    assert page.evaluate("window.lectia2.python.stare()") == "neincarcat"
+    page.click("#bInainte")
+    # navigarea nu asteapta Python
+    assert ecran_vizibil(page) == [ids[primul]]
+    assert page.evaluate("window.lectia2.python.stare()") == "incarca"
+    expect(indicator).to_have_attribute("data-stare", "incarca")
+    asteapta_python(page, "window.lectia2.python")
+    expect(indicator).to_have_attribute("data-stare", "gata")
+    expect(indicator).to_contain_text("Python")
+    # inapoi si inainte nu mai incarca o data
+    page.click("#bInapoi")
+    page.click("#bInainte")
+    assert page.evaluate("window.lectia2.python.stare()") == "gata"

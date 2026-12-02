@@ -23,3 +23,5 @@ __pycache__/
 
 # The lesson 2 student package is published as is
 !lectia-2/pachet.zip
+# Pyodide standard library, part of the committed distribution
+!lectia-2/assets/python/python_stdlib.zip

@@ -1,5 +1,6 @@
-// Exercitiile fara cod. Nimic nu atinge `document` la import: totul porneste din monteazaTot().
+// Exercitiile paginii. Nimic nu atinge `document` la import: totul porneste din monteazaTot().
 // Fiecare exercitiu: <div class="ex" data-tip data-id><script type="application/json">config</script></div>
+// Tipurile `cod` si `constructor` ruleaza Python prin ctx.python (python.js).
 import {
   verificaAlegere,
   verificaCosuri,
@@ -8,6 +9,10 @@ import {
   verificaClick,
   verificaGol,
   calculeazaGlisor,
+  verificaCod,
+  listeConstructor,
+  liniaConstructor,
+  verificaConstructor,
 } from "./verifica.js";
 
 const registru = new Map();
@@ -570,6 +575,159 @@ function monteazaCopiere(corp, config, ctx) {
   if (ctx.deja) bifa.checked = true;
 }
 
+// ---------- Python: rulare, stare, rezultat ----------
+
+const STARE_PYTHON = {
+  neincarcat: { text: "Python nu este pornit încă.", buton: "Pornește Python" },
+  incarca: { text: "Python se încarcă. Prima dată durează câteva secunde." },
+  eroare: { text: "Python nu s-a putut încărca.", buton: "Încearcă din nou" },
+  lipsa: { text: "Python nu este disponibil în această pagină." },
+};
+
+// Randul cu butonul „Rulează”; cat timp Python nu e gata, in locul lui apare starea (si, unde se
+// poate, un buton de pornire sau de reincercare). la() este async si se cheama doar cand Python e gata.
+function zonaRulare(python, la) {
+  const rand = el("div", "row ex-py");
+  const ruleaza = buton("btn ex-ruleaza", "Rulează");
+  const mesaj = el("span", "ex-py-stare", "", { "aria-live": "polite" });
+  const actiune = buton("btn ghost ex-py-actiune", "");
+  rand.append(ruleaza, mesaj, actiune);
+  let ocupat = false;
+  function deseneaza() {
+    const s = python ? python.stare() : "lipsa";
+    const info = STARE_PYTHON[s];
+    ruleaza.hidden = s !== "gata";
+    ruleaza.disabled = ocupat;
+    mesaj.hidden = !info;
+    mesaj.textContent = info ? info.text : "";
+    actiune.hidden = !(info && info.buton);
+    actiune.textContent = (info && info.buton) || "";
+  }
+  actiune.addEventListener("click", () => python.porneste().catch(() => {}));
+  ruleaza.addEventListener("click", async () => {
+    if (ocupat) return;
+    ocupat = true;
+    deseneaza();
+    try {
+      await la();
+    } finally {
+      ocupat = false;
+      deseneaza();
+    }
+  });
+  if (python) python.laSchimbare(deseneaza);
+  deseneaza();
+  return rand;
+}
+
+// Locurile pentru ce a afisat codul, valoarea ultimei linii, eroare si grafice.
+function zonaRezultat(corp) {
+  const stdout = el("pre", "ex-cod ex-stdout");
+  const valoare = el("pre", "ex-cod ex-valoare");
+  const eroare = el("p", "ex-eroare");
+  const imagini = el("div", "ex-imagini");
+  corp.append(stdout, valoare, eroare, imagini);
+  function arata(r) {
+    stdout.textContent = r && r.stdout ? r.stdout.replace(/\n$/, "") : "";
+    valoare.textContent = r && r.valoare != null ? r.valoare : "";
+    eroare.textContent = (r && r.eroare) || "";
+    stdout.hidden = !stdout.textContent;
+    valoare.hidden = !valoare.textContent;
+    eroare.hidden = !eroare.textContent;
+    imagini.textContent = "";
+    for (const src of (r && r.imagini) || []) {
+      imagini.append(el("img", null, null, { src, alt: "Graficul desenat de cod" }));
+    }
+  }
+  arata(null);
+  return arata;
+}
+
+// ---------- cod ----------
+
+function monteazaCod(corp, config, ctx) {
+  if (config.enunt) corp.append(el("p", "ex-intrebare", config.enunt));
+  const text = config.cod || "";
+  const editor = el("textarea", "ex-editor", null, {
+    spellcheck: "false",
+    autocapitalize: "off",
+    autocomplete: "off",
+    rows: String(Math.max(3, text.split("\n").length + 1)),
+    "aria-label": "Codul tău",
+  });
+  editor.value = text;
+  const corect = () => fb("Corect. " + (config.explicatie || ""), "ok");
+  const rand = zonaRulare(ctx.python, async () => {
+    const r = await ctx.python.ruleaza(editor.value);
+    arata(r);
+    const v = verificaCod(config, r);
+    if (v.corect) {
+      corect();
+      ctx.rezolva();
+    } else if (v.detalii === "eroare") {
+      fb("Codul s-a oprit cu o eroare. Citește mesajul de mai sus și încearcă din nou.", "bad");
+    } else {
+      fb("Codul a rulat, dar rezultatul nu este cel așteptat.", "bad");
+    }
+  });
+  corp.append(editor, rand);
+  const arata = zonaRezultat(corp);
+  const fb = feedback(corp);
+  if (ctx.deja) corect();
+}
+
+// ---------- constructor ----------
+
+const PREGATIRE_CONSTRUCTOR = 'import pandas as pd\ndf = pd.read_csv("date/camara_saptamanal.csv")';
+
+function monteazaConstructor(corp, config, ctx) {
+  if (config.enunt) corp.append(el("p", "ex-intrebare", config.enunt));
+  const liste = listeConstructor(config);
+  const alegeri = ctx.deja && config.corect ? { ...config.corect } : {};
+  const comenzi = el("div", "ex-liste");
+  const linie = el("pre", "ex-cod ex-linie");
+  const scrieLinia = () => {
+    linie.textContent = liniaConstructor(config, alegeri);
+  };
+  for (const l of liste) {
+    const eticheta = el("label", "ex-lista");
+    const lista = el("select", null, null, { "data-nume": l.nume });
+    lista.append(el("option", null, "alege", { value: "" }));
+    for (const o of l.optiuni) lista.append(el("option", null, o, { value: o }));
+    lista.value = alegeri[l.nume] || "";
+    lista.addEventListener("change", () => {
+      if (lista.value) alegeri[l.nume] = lista.value;
+      else delete alegeri[l.nume];
+      scrieLinia();
+    });
+    eticheta.append(el("span", "label", l.eticheta), lista);
+    comenzi.append(eticheta);
+  }
+  scrieLinia();
+  const corect = () => fb("Corect. " + (config.explicatie || ""), "ok");
+  const rand = zonaRulare(ctx.python, async () => {
+    if (liste.some((l) => !alegeri[l.nume])) {
+      fb("Alege câte o valoare din fiecare listă.", "");
+      return;
+    }
+    const v = verificaConstructor(config, alegeri);
+    const r = await ctx.python.ruleaza((config.pregatire ?? PREGATIRE_CONSTRUCTOR) + "\n" + linie.textContent);
+    arata(r);
+    if (!r.ok) {
+      fb("Calculul s-a oprit cu o eroare. Schimbă o alegere și rulează din nou.", "bad");
+    } else if (v.corect) {
+      corect();
+      ctx.rezolva();
+    } else {
+      fb("Tabelul a ieșit, dar nu răspunde încă la întrebare. Schimbă o alegere și rulează din nou.", "bad");
+    }
+  });
+  corp.append(comenzi, linie, rand);
+  const arata = zonaRezultat(corp);
+  const fb = feedback(corp);
+  if (ctx.deja) corect();
+}
+
 inregistreaza("alegere", monteazaAlegere);
 inregistreaza("cosuri", monteazaCosuri);
 inregistreaza("ordine", monteazaOrdine);
@@ -579,6 +737,8 @@ inregistreaza("gol", monteazaGol);
 inregistreaza("glisor", monteazaGlisor);
 inregistreaza("pas", monteazaPas);
 inregistreaza("copiere", monteazaCopiere);
+inregistreaza("cod", monteazaCod);
+inregistreaza("constructor", monteazaConstructor);
 
 // ---------- montare ----------
 

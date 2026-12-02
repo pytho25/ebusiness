@@ -8,6 +8,9 @@ import {
   verificaClick,
   verificaGol,
   calculeazaGlisor,
+  verificaCod,
+  liniaConstructor,
+  verificaConstructor,
 } from "../../../lectia-2/assets/js/verifica.js";
 
 test("verificaAlegere: varianta corecta si una gresita", () => {
@@ -112,4 +115,53 @@ test("calculeazaGlisor: foloseste valorile implicite pentru ce lipseste", () => 
   const r = calculeazaGlisor(glisor, { pret: 150 });
   assert.equal(r.rezultat, 150 * 40);
   assert.match(r.cod, /comenzi = 40/);
+});
+
+test("verificaCod: valoarea ultimei expresii sau textul afisat", () => {
+  const c = { asteptat: "18088.0" };
+  assert.deepEqual(verificaCod(c, { ok: true, valoare: "18088.0", stdout: "" }), { corect: true, detalii: "valoare" });
+  assert.deepEqual(verificaCod(c, { ok: true, valoare: null, stdout: "18088.0  \n" }), { corect: true, detalii: "stdout" });
+  assert.deepEqual(verificaCod(c, { ok: true, valoare: "2", stdout: "" }), { corect: false, detalii: "diferit" });
+});
+
+test("verificaCod: rularea cu eroare nu se rezolva niciodata", () => {
+  const r = verificaCod({ asteptat: "2" }, { ok: false, valoare: null, stdout: "2\n", eroare: "NameError" });
+  assert.deepEqual(r, { corect: false, detalii: "eroare" });
+});
+
+test("verificaCod: fara asteptat, orice rulare reusita; cu lista, oricare din lista", () => {
+  assert.equal(verificaCod({}, { ok: true, valoare: null, stdout: "" }).corect, true);
+  const c = { asteptat: ["a\nb", "c"] };
+  assert.equal(verificaCod(c, { ok: true, valoare: null, stdout: "a\r\nb\n" }).corect, true);
+  assert.equal(verificaCod(c, { ok: true, valoare: "'c'", stdout: "" }).corect, false);
+});
+
+test("liniaConstructor: sablonul implicit, cu goluri pentru ce nu e ales", () => {
+  assert.equal(liniaConstructor({}, {}), 'df.groupby("___")["___"].___()');
+  assert.equal(
+    liniaConstructor({}, { grupeaza: "luna", coloana: "contributie", operatie: "sum" }),
+    'df.groupby("luna")["contributie"].sum()'
+  );
+});
+
+test("liniaConstructor: sablon si liste proprii", () => {
+  const c = {
+    liste: [
+      { nume: "canal", eticheta: "Canal", optiuni: ["Email", "Reclame"] },
+      { nume: "luna", eticheta: "Luna", optiuni: ["septembrie"] },
+    ],
+    sablon: 'df[(df["canal"] == "{canal}") & (df["luna"] == "{luna}")]',
+  };
+  assert.equal(liniaConstructor(c, { canal: "Email", luna: "septembrie" }), 'df[(df["canal"] == "Email") & (df["luna"] == "septembrie")]');
+});
+
+test("verificaConstructor: alegerile gresite sau lipsa apar in detalii", () => {
+  const c = { corect: { grupeaza: "luna", coloana: "contributie", operatie: "sum" } };
+  assert.deepEqual(verificaConstructor(c, { grupeaza: "luna", coloana: "contributie", operatie: "sum" }), { corect: true, detalii: [] });
+  assert.deepEqual(verificaConstructor(c, { grupeaza: "luna", coloana: "venit" }), { corect: false, detalii: ["coloana", "operatie"] });
+});
+
+test("verificaConstructor: fara corect, e destul ca toate listele sa fie alese", () => {
+  assert.equal(verificaConstructor({}, { grupeaza: "canal", coloana: "venit", operatie: "max" }).corect, true);
+  assert.deepEqual(verificaConstructor({}, { grupeaza: "canal" }), { corect: false, detalii: ["coloana", "operatie"] });
 });

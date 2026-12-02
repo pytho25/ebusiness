@@ -1,9 +1,9 @@
+import contextlib
+import functools
 import shutil
-import socket
-import subprocess
 import sys
-import time
-import urllib.request
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
@@ -22,33 +22,71 @@ def _uita_module_lucru():
 
 
 PAGINA = Path(__file__).resolve().parents[2] / "lectia-2"
+RADACINA = Path(__file__).resolve().parents[2]
+
+
+class _Fisiere(SimpleHTTPRequestHandler):
+    """Fisiere statice, cu tipurile cerute de module ES si de WebAssembly, fara jurnal."""
+
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".js": "text/javascript",
+        ".mjs": "text/javascript",
+        ".wasm": "application/wasm",
+    }
+
+    def log_message(self, format, *args):
+        pass
+
+
+class _Server(ThreadingHTTPServer):
+    daemon_threads = True
+    # coada implicita (5) se umple cand pagina cere multe fisiere deodata: conexiuni respinse
+    request_queue_size = 128
+
+    def handle_error(self, request, client_address):
+        # clientul a inchis conexiunea (worker oprit, pagina inchisa): nu e o eroare de raportat
+        if isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError)):
+            return
+        super().handle_error(request, client_address)
+
+
+@contextlib.contextmanager
+def _server(director):
+    """Serveste `director` pe un port liber, cu un fir pe cerere; intoarce adresa radacinii."""
+    server = _Server(("127.0.0.1", 0), functools.partial(_Fisiere, directory=str(director)))
+    fir = threading.Thread(target=server.serve_forever, daemon=True)
+    fir.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}/"
+    finally:
+        server.shutdown()
+        server.server_close()
 
 
 @pytest.fixture(scope="session")
 def site():
-    """Serveste lectia-2/ cu python -m http.server pe un port liber; intoarce adresa."""
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    proc = subprocess.Popen(
-        [sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", str(PAGINA)],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    adresa = f"http://127.0.0.1:{port}/"
-    try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(adresa, timeout=1).close()
-                break
-            except OSError:
-                time.sleep(0.05)
-        else:
-            raise RuntimeError("serverul de test nu a pornit")
+    """Serveste lectia-2/; intoarce adresa."""
+    with _server(PAGINA) as adresa:
         yield adresa
-    finally:
-        proc.terminate()
-        proc.wait(timeout=5)
+
+
+@pytest.fixture(scope="session")
+def _radacina_repo():
+    """Serveste radacina repository-ului (paginile de proba refera /lectia-2/assets/...)."""
+    with _server(RADACINA) as adresa:
+        yield adresa
+
+
+@pytest.fixture(scope="session")
+def pagina_exercitii(_radacina_repo):
+    return _radacina_repo + "teste-dev/lectia-2/pagini/exercitii.html"
+
+
+@pytest.fixture(scope="session")
+def pagina_python(_radacina_repo):
+    """Pagina de proba care expune window.py (Python in worker) si exercitii cu cod."""
+    return _radacina_repo + "teste-dev/lectia-2/pagini/python.html"
 
 
 @pytest.fixture
@@ -59,33 +97,3 @@ def folder_lucru(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     yield tmp_path
     _uita_module_lucru()
-
-
-RADACINA = Path(__file__).resolve().parents[2]
-
-
-@pytest.fixture(scope="session")
-def pagina_exercitii():
-    """Serveste radacina repository-ului (pagina de proba refera /lectia-2/assets/...); intoarce adresa paginii."""
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    proc = subprocess.Popen(
-        [sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", str(RADACINA)],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    adresa = f"http://127.0.0.1:{port}/teste-dev/lectia-2/pagini/exercitii.html"
-    try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(adresa, timeout=1).close()
-                break
-            except OSError:
-                time.sleep(0.05)
-        else:
-            raise RuntimeError("serverul de test nu a pornit")
-        yield adresa
-    finally:
-        proc.terminate()
-        proc.wait(timeout=5)

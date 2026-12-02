@@ -1,4 +1,4 @@
-// Verificatoare pure pentru exercitiile fara cod. Fara DOM, importabile in Node.
+// Verificatoare pure pentru exercitii. Fara DOM, importabile in Node.
 // Toate intorc { corect: boolean, detalii }.
 
 function egale(a, b) {
@@ -72,4 +72,57 @@ export function calculeazaGlisor(config, valori) {
   const nums = argumente.map((a) => toate[a]);
   const rezultat = nums.slice(1).reduce((acc, x) => f(acc, x), nums[0]);
   return { cod, rezultat };
+}
+
+// ---------- exercitii cu Python ----------
+
+function curataIesire(text) {
+  return String(text ?? "")
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((l) => l.trimEnd())
+    .join("\n")
+    .trim();
+}
+
+// rezultat = ce intoarce python.ruleaza(). config.asteptat (text sau lista de texte) se compara
+// cu valoarea ultimei expresii, apoi cu ce a afisat codul. Fara asteptat: orice rulare reusita.
+export function verificaCod(config, rezultat) {
+  if (!rezultat || !rezultat.ok) return { corect: false, detalii: "eroare" };
+  if (config.asteptat == null) return { corect: true, detalii: null };
+  const acceptate = [].concat(config.asteptat).map(curataIesire);
+  if (rezultat.valoare != null && acceptate.includes(curataIesire(rezultat.valoare))) {
+    return { corect: true, detalii: "valoare" };
+  }
+  if (acceptate.includes(curataIesire(rezultat.stdout))) return { corect: true, detalii: "stdout" };
+  return { corect: false, detalii: "diferit" };
+}
+
+// Constructorul implicit: trei liste si o linie pandas de grupare. config.liste si config.sablon
+// le pot inlocui (de exemplu un filtru dupa canal si luna).
+export const CONSTRUCTOR_IMPLICIT = {
+  liste: [
+    { nume: "grupeaza", eticheta: "Grupează după", optiuni: ["luna", "canal"] },
+    { nume: "coloana", eticheta: "Coloana", optiuni: ["vizite", "comenzi", "venit", "contributie"] },
+    { nume: "operatie", eticheta: "Operația", optiuni: ["sum", "mean", "max", "min"] },
+  ],
+  sablon: 'df.groupby("{grupeaza}")["{coloana}"].{operatie}()',
+};
+
+export function listeConstructor(config) {
+  return config.liste || CONSTRUCTOR_IMPLICIT.liste;
+}
+
+// alegeri: { nume: optiune }. Ce nu e ales apare ca ___.
+export function liniaConstructor(config, alegeri) {
+  const sablon = config.sablon || CONSTRUCTOR_IMPLICIT.sablon;
+  return sablon.replace(/\{(\w+)\}/g, (m, nume) => (alegeri && alegeri[nume] ? alegeri[nume] : "___"));
+}
+
+// detalii = numele listelor alese gresit sau nealese. Fara config.corect, ajunge sa fie alese toate.
+export function verificaConstructor(config, alegeri) {
+  const detalii = listeConstructor(config)
+    .map((l) => l.nume)
+    .filter((n) => !alegeri[n] || (config.corect && config.corect[n] !== alegeri[n]));
+  return { corect: detalii.length === 0, detalii };
 }

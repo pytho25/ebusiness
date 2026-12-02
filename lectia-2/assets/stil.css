@@ -177,4 +177,21 @@ div.linie-cod.activa{background:var(--mark);color:#0E1A2B}
 .ex-iesire{font-family:var(--mono)}
 .ex-bifa{display:flex;gap:.4rem;align-items:center;cursor:pointer}
 .ex-bifa input{width:1.1rem;height:1.1rem;accent-color:var(--plus)}
+
+/* Python in pagina: indicatorul din bara de sus si exercitiile cod, constructor */
+#stare-python[data-stare="incarca"]::before,#stare-python[data-stare="gata"]::before,#stare-python[data-stare="eroare"]::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;margin-right:.35rem;background:var(--muted)}
+#stare-python[data-stare="gata"]::before{background:var(--plus)}
+#stare-python[data-stare="eroare"]{color:var(--minus)}
+#stare-python[data-stare="eroare"]::before{background:var(--minus)}
+.ex-editor{font-family:var(--mono);font-size:.9rem;line-height:1.45;background:var(--sunk);color:var(--ink);border:1px solid var(--line);border-radius:.4rem;padding:.6rem .8rem;width:100%;resize:vertical;tab-size:4}
+.ex-py .btn{align-self:flex-start}
+.ex-py-stare{font-size:.9rem;color:var(--muted)}
+.ex-stdout::before,.ex-valoare::before{display:block;font-family:var(--body);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.ex-stdout::before{content:"Afișat"}
+.ex-valoare::before{content:"Rezultat"}
+.ex-eroare{font-family:var(--mono);font-size:.9rem;color:var(--minus);white-space:pre-wrap}
+.ex-imagini img{max-width:100%;height:auto;background:#fff;border-radius:.4rem}
+.ex-liste{display:flex;flex-wrap:wrap;gap:.8rem}
+.ex-lista{display:flex;flex-direction:column;gap:.2rem}
+.ex-lista select{font-family:var(--mono);font-size:.9rem;padding:.3rem .4rem;border:2px solid var(--line);border-radius:.4rem;background:var(--surface);color:var(--ink)}
 @media (max-width:700px){.potrivire{grid-template-columns:1fr}.glisor{grid-template-columns:4.5rem 1fr 3rem}}

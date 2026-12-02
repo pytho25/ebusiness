@@ -11,6 +11,12 @@ export function anterior(ids, id) {
   return ids[Math.max(ids.indexOf(id) - 1, 0)];
 }
 
+// Python se incarca din primul ecran al actului 1 incolo (acte = data-act al fiecarui ecran).
+export function cerePython(acte, indice) {
+  const primul = acte.indexOf("1");
+  return primul >= 0 && indice >= primul;
+}
+
 let ctx = null;
 
 function escapeaza(text) {
@@ -94,6 +100,11 @@ export function mergiLa(id, { focus = true } = {}) {
   ctx.curent = tinta;
   ctx.stare.pune("ecran", tinta);
   deseneaza();
+  // in fundal: navigarea nu asteapta; dupa o eroare, reincercarea vine din exercitiu
+  const { python } = ctx;
+  if (python && python.stare() === "neincarcat" && cerePython(ctx.acte, ctx.ids.indexOf(tinta))) {
+    python.porneste().catch(() => {});
+  }
   if (focus) {
     const titlu = ctx.ecrane[ctx.ids.indexOf(tinta)].querySelector("h1,h2");
     if (titlu) {
@@ -172,10 +183,12 @@ function laTasta(e) {
 }
 
 // Leaga pagina: gaseste ecranele, construieste sina si cuprinsul, deschide ecranul salvat.
-export function initNav(stare) {
+// `python` (din python.js, optional) porneste la intrarea in actul 1.
+export function initNav(stare, python) {
   const ecrane = [...document.querySelectorAll("main .screen")];
   const ids = ecrane.map((s) => s.dataset.id);
-  ctx = { stare, ecrane, ids, curent: ids[0] };
+  const acte = ecrane.map((s) => s.dataset.act ?? "0");
+  ctx = { stare, python, ecrane, ids, acte, curent: ids[0] };
 
   construiesteSina(ecrane);
   construiesteCuprins(ecrane);
