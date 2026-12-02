@@ -20,3 +20,6 @@ suport-curs/surse/
 .venv-dev/
 __pycache__/
 .pytest_cache/
+
+# The lesson 2 student package is published as is
+!lectia-2/pachet.zip
