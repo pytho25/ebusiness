@@ -332,7 +332,11 @@ def in_pagina(page, corp, arg=None):
 
 def asteapta_python(page, python="window.py"):
     """Asteapta incarcarea pornita (sau o porneste); daca pica, testul arata de ce."""
-    eroare = in_pagina(page, f"try {{ await {python}.porneste(); return null; }} catch (e) {{ return String(e); }}")
+    eroare = in_pagina(
+        page,
+        f"try {{ await {python}.porneste(); return null; }} "
+        "catch (e) { return String(e) + (e.cause ? ' (cauza: ' + String(e.cause) + ')' : ''); }",
+    )
     assert eroare is None, eroare
 
 
@@ -497,6 +501,34 @@ def test_wasm_stricat_da_eroare_in_loc_de_asteptare(page, pagina_python):
     assert page.evaluate("window.py.stare()") == "eroare"
 
 
+def test_incarcarea_blocata_se_opreste_la_limita_si_se_poate_reincerca(page, pagina_python):
+    blocate = []
+    # cererea pentru .wasm nu primeste niciun raspuns: incarcarea sta, fara sa pice
+    page.route("**/pyodide.asm.wasm", lambda route: blocate.append(route))
+    # limita trebuie sa lase loc incarcarii reale de la reincercare (aici, cam 5 s)
+    deschide_python(page, pagina_python + "?timpIncarcareMs=15000")
+    cod = page.locator("[data-id='t-cod']")
+    t0 = page.evaluate("performance.now()")
+    page.evaluate("() => { window.py.porneste().catch((e) => { window.eroarePornire = e.message; }); }")
+    page.wait_for_function("window.py.stare() === 'eroare'", timeout=60_000)
+    durata = page.evaluate("performance.now()") - t0
+    assert blocate, "cererea pentru .wasm nu a fost oprita de proba"
+    assert 14_900 <= durata < 40_000
+    mesaj = "Încărcarea Python a durat prea mult și a fost oprită. Încearcă din nou."
+    assert page.evaluate("window.eroarePornire") == mesaj
+    assert page.evaluate("window.py.mesajEroare()") == mesaj
+    expect(cod.locator(".ex-py-stare")).to_have_text(mesaj)
+    expect(cod.get_by_role("button", name="Rulează")).to_have_count(0)
+    # fara blocaj, reincercarea porneste o incarcare noua, care reuseste
+    page.unroute("**/pyodide.asm.wasm")
+    cod.get_by_role("button", name="Încearcă din nou").click()
+    asteapta_python(page)
+    assert page.evaluate("window.py.mesajEroare()") is None
+    cod.get_by_role("button", name="Rulează").click()
+    expect(cod.locator(".ex-fb")).to_contain_text("Corect", timeout=TIMP_PYTHON)
+    assert rezolvat(page, "t-cod") is True
+
+
 def test_exercitiul_cod_ruleaza_arata_eroarea_si_verifica(page, pagina_python):
     deschide_python(page, pagina_python)
     cod = page.locator("[data-id='t-cod']")
@@ -511,8 +543,8 @@ def test_exercitiul_cod_ruleaza_arata_eroarea_si_verifica(page, pagina_python):
     assert rezolvat(page, "t-cod") is None
     editor.fill("x = (")
     cod.get_by_role("button", name="Rulează").click()
-    expect(cod.locator(".ex-eroare")).to_contain_text("SyntaxError", timeout=TIMP_PYTHON)
-    expect(cod.locator(".ex-eroare")).to_contain_text("linia 1", timeout=TIMP_PYTHON)
+    expect(cod.locator(".ex-py-eroare")).to_contain_text("SyntaxError", timeout=TIMP_PYTHON)
+    expect(cod.locator(".ex-py-eroare")).to_contain_text("linia 1", timeout=TIMP_PYTHON)
     assert rezolvat(page, "t-cod") is None
     editor.fill('print("18088.0")')
     cod.get_by_role("button", name="Rulează").click()

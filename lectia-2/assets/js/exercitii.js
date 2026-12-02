@@ -608,7 +608,7 @@ function zonaRulare(python, la) {
     ruleaza.hidden = s !== "gata";
     ruleaza.disabled = ocupat;
     mesaj.hidden = !info;
-    mesaj.textContent = info ? info.text : "";
+    mesaj.textContent = (s === "eroare" && python.mesajEroare()) || (info ? info.text : "");
     actiune.hidden = !(info && info.buton);
     actiune.textContent = (info && info.buton) || "";
   }
@@ -633,7 +633,7 @@ function zonaRulare(python, la) {
 function zonaRezultat(corp) {
   const stdout = el("pre", "ex-cod ex-stdout");
   const valoare = el("pre", "ex-cod ex-valoare");
-  const eroare = el("p", "ex-eroare");
+  const eroare = el("p", "ex-py-eroare");
   const imagini = el("div", "ex-imagini");
   corp.append(stdout, valoare, eroare, imagini);
   function arata(r) {

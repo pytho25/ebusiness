@@ -114,18 +114,26 @@ let testeazaPy = null;
 
 // Pyodide 314 nu respinge loadPyodide cand fisierul .wasm nu se poate aduce sau porni: scrie
 // "wasm instantiation failed!" cu console.warn si asteapta la nesfarsit. De aceea, cat timp
-// porneste, o cerere picata sau acel avertisment opresc pornirea cu eroare.
+// porneste, o cerere picata din folderul distributiei sau acel avertisment opresc pornirea cu
+// eroare. In acel folder sunt doar fisierele fara de care Python nu porneste (nucleul si rotile
+// pentru pandas si matplotlib; lista exacta o verifica test_pyodide.py), deci orice esec acolo e
+// fatal. Alte cereri nu sunt urmarite; fisierele lectiei le verifica incarca() singura.
+// O incarcare care se blocheaza fara sa pice (o cerere care nu se mai termina) o opreste firul
+// principal, prin limita de timp a incarcarii din python.js.
 let laEsec = null;
+let distributieUrmarita = null;
 const fetchOriginal = self.fetch.bind(self);
 self.fetch = async (resursa, optiuni) => {
+  const adresa = String(resursa.url || resursa);
+  const urmarita = () => laEsec && distributieUrmarita && adresa.startsWith(distributieUrmarita);
   let r;
   try {
     r = await fetchOriginal(resursa, optiuni);
   } catch (err) {
-    if (laEsec) laEsec(new Error(`${resursa.url || resursa}: ${err.message}`));
+    if (urmarita()) laEsec(new Error(`${adresa}: ${err.message}`));
     throw err;
   }
-  if (!r.ok && laEsec) laEsec(new Error(`${r.url}: HTTP ${r.status}`));
+  if (!r.ok && urmarita()) laEsec(new Error(`${adresa}: HTTP ${r.status}`));
   return r;
 };
 const avertizeazaOriginal = console.warn.bind(console);
@@ -138,6 +146,7 @@ console.warn = (...args) => {
 
 async function porneste(date) {
   if (ruleazaPy) return;
+  distributieUrmarita = date.radacina;
   const esec = new Promise((_, respinge) => {
     laEsec = respinge;
   });
@@ -145,6 +154,7 @@ async function porneste(date) {
     await Promise.race([incarca(date), esec]);
   } finally {
     laEsec = null;
+    distributieUrmarita = null;
   }
 }
 

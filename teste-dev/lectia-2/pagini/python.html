@@ -33,8 +33,10 @@
   import { monteazaTot } from "/lectia-2/assets/js/exercitii.js";
   import { creeazaPython } from "/lectia-2/assets/js/python.js";
   const RADACINA = "/lectia-2/assets/python/";
+  // ?timpIncarcareMs=3000 scurteaza limita incarcarii, pentru proba cu incarcarea blocata
+  const limita = Number(new URLSearchParams(location.search).get("timpIncarcareMs")) || undefined;
   const stare = creeazaStare();
-  const py = creeazaPython({ radacina: RADACINA });
+  const py = creeazaPython({ radacina: RADACINA, timpIncarcareMs: limita });
   window.lectia2 = { stare, python: py };
   window.py = py;
   window.creeazaPython = (optiuni = {}) => creeazaPython({ radacina: RADACINA, ...optiuni });

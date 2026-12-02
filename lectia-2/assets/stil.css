@@ -189,7 +189,7 @@ div.linie-cod.activa{background:var(--mark);color:#0E1A2B}
 .ex-stdout::before,.ex-valoare::before{display:block;font-family:var(--body);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .ex-stdout::before{content:"Afișat"}
 .ex-valoare::before{content:"Rezultat"}
-.ex-eroare{font-family:var(--mono);font-size:.9rem;color:var(--minus);white-space:pre-wrap}
+.ex-py-eroare{font-family:var(--mono);font-size:.9rem;color:var(--minus);white-space:pre-wrap}
 .ex-imagini img{max-width:100%;height:auto;background:#fff;border-radius:.4rem}
 .ex-liste{display:flex;flex-wrap:wrap;gap:.8rem}
 .ex-lista{display:flex;flex-direction:column;gap:.2rem}

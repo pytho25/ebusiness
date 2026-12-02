@@ -2,18 +2,22 @@
 // Nimic nu porneste la import; workerul se creeaza la primul porneste().
 // `radacina` este folderul distributiei Pyodide; radacina lectiei (cu date/ si pachet/) este doua
 // niveluri mai sus: assets/python/ -> ./
+// `timpMs` limiteaza un apel ruleaza/testeaza; `timpIncarcareMs` limiteaza incarcarea, ca o
+// incarcare blocata sa ajunga la "eroare" (cu reincercare), nu sa ramana la "incarca".
 
 const MESAJ_TIMP = "Codul a rulat prea mult și a fost oprit. Verifică buclele.";
 const MESAJ_OPRIT = "Python s-a oprit pe neașteptate. Rulează din nou.";
 const MESAJ_INCARCARE = "Python nu s-a putut încărca. Încearcă din nou.";
+const MESAJ_INCARCARE_LUNGA = "Încărcarea Python a durat prea mult și a fost oprită. Încearcă din nou.";
 
-export function creeazaPython({ radacina = "assets/python/", timpMs = 10000 } = {}) {
+export function creeazaPython({ radacina = "assets/python/", timpMs = 10000, timpIncarcareMs = 120000 } = {}) {
   const distributie = new URL(radacina, document.baseURI).href;
   const lectie = new URL("../../", distributie).href;
 
   let worker = null;
   let pornire = null; // promisiunea incarcarii in curs sau reusite
   let stareCurenta = "neincarcat";
+  let mesajEroare = null; // de ce a picat ultima incarcare, pentru elev
   let urmatorId = 1;
   const asteptari = new Map(); // id -> {rezolva, respinge}
   const ascultatori = [];
@@ -61,17 +65,30 @@ export function creeazaPython({ radacina = "assets/python/", timpMs = 10000 } = 
     });
   }
 
+  // Respinge cu un mesaj pentru elev; cauza tehnica ramane in err.cause.
   function porneste() {
     if (!pornire) {
       const w = (worker = creeazaWorker());
+      mesajEroare = null;
       seteaza("incarca");
-      pornire = trimite({ tip: "porneste", radacina: distributie, lectie }).then((r) => {
-        if (!r.ok) throw new Error(r.eroare);
-        seteaza("gata");
+      const incarcare = trimite({ tip: "porneste", radacina: distributie, lectie }).then(
+        (r) => {
+          if (!r.ok) throw new Error(MESAJ_INCARCARE, { cause: r.eroare });
+          seteaza("gata");
+        },
+        (err) => {
+          throw new Error(MESAJ_INCARCARE, { cause: err });
+        },
+      );
+      let ceas;
+      const preaLunga = new Promise((_, respinge) => {
+        ceas = setTimeout(() => respinge(new Error(MESAJ_INCARCARE_LUNGA)), timpIncarcareMs);
       });
-      pornire.catch(() => {
+      pornire = Promise.race([incarcare, preaLunga]).finally(() => clearTimeout(ceas));
+      pornire.catch((err) => {
         if (worker && worker !== w) return; // intre timp a pornit alt worker
-        opreste();
+        opreste(); // opreste si o incarcare blocata; urmatorul porneste() o ia de la capat
+        mesajEroare = err.message;
         seteaza("eroare");
       });
     }
@@ -90,8 +107,8 @@ export function creeazaPython({ radacina = "assets/python/", timpMs = 10000 } = 
     const rezultat = coada.then(async () => {
       try {
         await porneste();
-      } catch {
-        return esec(MESAJ_INCARCARE);
+      } catch (err) {
+        return esec(err.message);
       }
       return new Promise((rezolva) => {
         let incheiat = false;
@@ -117,6 +134,8 @@ export function creeazaPython({ radacina = "assets/python/", timpMs = 10000 } = 
   return {
     porneste,
     stare: () => stareCurenta,
+    // mesajul pentru elev cand stare() este "eroare", altfel null
+    mesajEroare: () => (stareCurenta === "eroare" ? mesajEroare : null),
     laSchimbare(cb) {
       ascultatori.push(cb);
     },
