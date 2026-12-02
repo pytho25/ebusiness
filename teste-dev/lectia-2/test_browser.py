@@ -587,3 +587,67 @@ def test_python_porneste_la_intrarea_in_actul_1(page, site):
     page.click("#bInapoi")
     page.click("#bInainte")
     assert page.evaluate("window.lectia2.python.stare()") == "gata"
+
+
+# ---------- fix round 1 ----------
+
+
+def test_config_stricat_nu_opreste_celelalte_exercitii(page, pagina_exercitii):
+    erori_consola = []
+    page.on("console", lambda m: erori_consola.append(m.text) if m.type == "error" else None)
+    page.goto(pagina_exercitii.replace("exercitii.html", "exercitii-stricate.html"))
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    page.wait_for_function("window.gata === true")
+    rupt = page.locator("[data-id='s-rupt']")
+    assert "nu s-a putut încărca" in rupt.inner_text()
+    assert "nu s-a putut încărca" in page.locator("[data-id='s-pas-gol']").inner_text()
+    assert any("s-rupt" in t for t in erori_consola)
+    bun = page.locator("[data-id='s-bun']")
+    assert "montat" in bun.get_attribute("class")
+    bun.locator(".opt[data-i='0']").click()
+    assert rezolvat(page, "s-bun") is True
+
+
+def test_pas_cu_un_singur_pas_nu_e_rezolvat_la_montare(page, pagina_exercitii):
+    page.goto(pagina_exercitii.replace("exercitii.html", "exercitii-stricate.html"))
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    page.wait_for_function("window.gata === true")
+    assert rezolvat(page, "s-pas-unul") is None
+    page.locator("[data-id='s-pas-unul'] .ex-urmator").click()
+    assert rezolvat(page, "s-pas-unul") is True
+
+
+def test_potrivire_pastreaza_focusul_la_tastatura(page, pagina_exercitii):
+    deschide_exercitii(page, pagina_exercitii)
+    ex = page.locator("[data-id='t-potrivire']")
+    ex.locator(".p-stanga[data-i='1']").focus()
+    page.keyboard.press("Enter")
+    assert page.evaluate("document.activeElement.className.includes('p-stanga') && document.activeElement.dataset.i") == "1"
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.dataset.i") == "2"
+    page.keyboard.press("Tab")
+    page.keyboard.press("Tab")
+    # focus pe prima piesa din dreapta, Enter o leaga de elementul ales
+    ex.locator(".p-dreapta[data-i='0']").focus()
+    page.keyboard.press("Space")
+    assert page.evaluate("document.activeElement.className.includes('p-dreapta') && document.activeElement.dataset.i") == "0"
+
+
+def test_gol_piesa_nu_ramane_apasata_dupa_asezare(page, pagina_exercitii):
+    deschide_exercitii(page, pagina_exercitii)
+    ex = page.locator("[data-id='t-gol']")
+    piesa = ex.locator(".piesa", has_text="Reclame")
+    piesa.click()
+    assert piesa.get_attribute("aria-pressed") == "true"
+    ex.locator(".gol[data-i='0']").click()
+    assert piesa.get_attribute("aria-pressed") == "false"
+    assert ex.locator(".piesa[aria-pressed='true']").count() == 0
+
+
+def test_alegere_restaurata_are_varianta_corecta_apasata(page, pagina_exercitii):
+    deschide_exercitii(page, pagina_exercitii)
+    page.locator("[data-id='t-alegere'] .opt[data-i='1']").click()
+    deschide_exercitii(page, pagina_exercitii, curat=False)
+    assert page.locator("[data-id='t-alegere'] .opt[data-i='1']").get_attribute("aria-pressed") == "true"

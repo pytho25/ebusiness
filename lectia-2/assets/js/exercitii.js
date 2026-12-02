@@ -65,6 +65,7 @@ function alegeSiAsaza(corp, { sursa, tinta, la, faraSelectie, blocat }) {
   const asaza = (s, t) => {
     const focus = la(s, t);
     sel = null;
+    marcheaza();
     if (focus) corp.querySelector(focus)?.focus();
   };
   corp.addEventListener("click", (e) => {
@@ -150,6 +151,7 @@ function monteazaAlegere(corp, config, ctx) {
   });
   if (ctx.deja) {
     butoane[config.corect].classList.add("ok");
+    butoane[config.corect].setAttribute("aria-pressed", "true");
     if (config.predictie) rez.hidden = false;
     fb("Corect. " + (config.explicatie || ""), "ok");
   }
@@ -329,6 +331,11 @@ function monteazaPotrivire(corp, config, ctx) {
       fb("Alege mai întâi un element din coloana din stânga.", "");
     }
     deseneaza();
+    const apasat = s || d;
+    if (apasat) {
+      const cls = s ? ".p-stanga" : ".p-dreapta";
+      zona.querySelector(`${cls}[data-i="${apasat.dataset.i}"]`)?.focus();
+    }
   });
   deseneaza();
   if (ctx.deja) fb("Corect. Toate perechile se potrivesc.", "ok");
@@ -498,6 +505,7 @@ function monteazaGlisor(corp, config, ctx) {
 // ---------- pas ----------
 
 function monteazaPas(corp, config, ctx) {
+  if (!Array.isArray(config.urma) || config.urma.length === 0) throw new Error("pas: urma goala");
   const ultim = config.urma.length - 1;
   let i = ctx.deja ? ultim : 0;
   const cod = el("div", "ex-cod linii-cod");
@@ -509,7 +517,7 @@ function monteazaPas(corp, config, ctx) {
   const nr = el("span", "small");
   bara.append(inapoi, urmator, nr);
   corp.append(cod, vars, iesire, bara);
-  function deseneaza() {
+  function deseneaza(dinClick = false) {
     const pas = config.urma[i];
     cod.textContent = "";
     config.cod.forEach((l, j) => cod.append(el("div", "linie-cod" + (j === pas.linie ? " activa" : ""), l)));
@@ -524,16 +532,17 @@ function monteazaPas(corp, config, ctx) {
     iesire.textContent = pas.iesire ? "Afișat: " + pas.iesire : "";
     nr.textContent = `Pasul ${i + 1} din ${ultim + 1}`;
     inapoi.disabled = i === 0;
-    urmator.disabled = i === ultim;
-    if (i === ultim) ctx.rezolva();
+    // cu un singur pas, butonul ramane activ: apasarea lui rezolva exercitiul
+    urmator.disabled = i === ultim && ultim > 0;
+    if (i === ultim && dinClick) ctx.rezolva();
   }
   inapoi.addEventListener("click", () => {
     i = Math.max(0, i - 1);
-    deseneaza();
+    deseneaza(true);
   });
   urmator.addEventListener("click", () => {
     i = Math.min(ultim, i + 1);
-    deseneaza();
+    deseneaza(true);
   });
   deseneaza();
 }
@@ -748,7 +757,7 @@ function citesteConfig(radacinaEx) {
 }
 
 export function monteazaTot(radacina, { stare, python } = {}) {
-  for (const ex of radacina.querySelectorAll(".ex[data-tip]:not(.montat)")) {
+  for (const ex of radacina.querySelectorAll(".ex[data-tip]:not(.montat):not(.ex-eroare)")) {
     const monteaza = registru.get(ex.dataset.tip);
     const id = ex.dataset.id;
     if (!monteaza || !id) continue;
@@ -756,6 +765,7 @@ export function monteazaTot(radacina, { stare, python } = {}) {
     try {
       config = citesteConfig(ex);
     } catch {
+      ex.classList.add("ex-eroare");
       ex.append(el("p", "ex-fb bad", "Exercițiul nu s-a putut încărca."));
       continue;
     }
@@ -782,6 +792,15 @@ export function monteazaTot(radacina, { stare, python } = {}) {
         ex.dispatchEvent(new CustomEvent("ex:rezolvat", { bubbles: true, detail: { id } }));
       },
     };
-    monteaza(corp, config, ctx);
+    try {
+      monteaza(corp, config, ctx);
+    } catch (err) {
+      console.error(`Exercitiul ${id} nu s-a putut monta:`, err);
+      ex.classList.remove("montat", "rezolvat");
+      ex.classList.add("ex-eroare");
+      antet.remove();
+      corp.remove();
+      ex.append(el("p", "ex-fb bad", "Exercițiul nu s-a putut încărca."));
+    }
   }
 }
