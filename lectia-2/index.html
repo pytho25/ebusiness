@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lecția 2 · Python pentru Cămara</title>
+<link rel="stylesheet" href="assets/stil.css">
+<script type="module" src="assets/js/main.js"></script>
+</head>
+<body>
+<div id="app">
+<header class="bar">
+  <div class="brand">Cămara · Lecția 2</div>
+  <nav class="rail" id="sina" aria-label="Progres"></nav>
+  <div class="tools">
+    <!-- loc pentru indicatorul Python din browser (Task 6) -->
+    <span class="status" id="stare-python"></span>
+    <button class="tbtn" id="tCuprins" type="button" title="Cuprins și taste (O)">Cuprins</button>
+    <button class="tbtn" id="tNote" type="button" aria-pressed="false" title="Note pentru profesor (N)">Note</button>
+    <div class="meniu-loc">
+      <button class="tbtn" id="tMeniu" type="button" aria-expanded="false" aria-controls="meniu">Meniu</button>
+      <div id="meniu" hidden>
+        <!-- loc pentru butonul de descărcare a pachetului (Task 10) -->
+        <div id="loc-descarcare"></div>
+        <button class="btn ghost" id="bReset" type="button">Șterge progresul</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="stage">
+
+<section class="screen" data-id="proba-1" data-act="0" data-act-nume="Probă" data-title="Ecran de probă 1">
+  <p class="eyebrow">Lecția 2 · Python</p>
+  <h1>Ecran de <mark>probă</mark> 1</h1>
+  <p class="lede">Înlocuit în Task 8.</p>
+</section>
+
+<section class="screen" data-id="proba-2" data-act="0" data-act-nume="Probă" data-title="Ecran de probă 2" hidden>
+  <p class="eyebrow">Lecția 2 · Python</p>
+  <h2>Ecran de probă 2</h2>
+  <p class="lede">Înlocuit în Task 8.</p>
+</section>
+
+<section class="screen" data-id="proba-3" data-act="0" data-act-nume="Probă" data-title="Ecran de probă 3" hidden>
+  <p class="eyebrow">Lecția 2 · Python</p>
+  <h2>Ecran de probă 3</h2>
+  <p class="lede">Înlocuit în Task 8.</p>
+</section>
+
+</main>
+
+<footer class="nav">
+  <button class="btn ghost" id="bInapoi" type="button">← <span>Înapoi</span></button>
+  <div class="count" id="numar" aria-live="polite"></div>
+  <button class="btn" id="bInainte" type="button"><span>Înainte</span> →</button>
+</footer>
+</div>
+
+<aside id="sertar" hidden aria-label="Note pentru profesor">
+  <div class="row" style="justify-content:space-between"><h3>Note pentru profesor</h3><button class="tbtn" type="button" id="sertar-inchide">Închide</button></div>
+  <!-- conținutul notelor vine în Task 11 -->
+  <div id="note-continut"></div>
+</aside>
+
+<div id="peste" hidden role="dialog" aria-label="Cuprins">
+  <div class="row" style="justify-content:space-between"><h2 style="font-size:1.8rem">Cuprins</h2><button class="btn ghost" type="button" id="peste-inchide">Închide</button></div>
+  <div id="cuprins"></div>
+  <div><p class="label" style="margin-bottom:.4rem">Taste</p>
+    <div class="keys">
+      <span><kbd>→</kbd> ecranul următor</span><span><kbd>←</kbd> ecranul anterior</span>
+      <span><kbd>Home</kbd><kbd>End</kbd> primul și ultimul ecran</span><span><kbd>O</kbd> cuprins</span>
+      <span><kbd>N</kbd> note pentru profesor</span><span><kbd>Esc</kbd> închide</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>
