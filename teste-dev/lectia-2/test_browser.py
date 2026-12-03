@@ -1316,7 +1316,13 @@ def test_textele_de_copiat_ajung_in_clipboard(page, site):
     assert any("media ratelor săptămânale" in t and "rata_conversie" in t for t in de_copiat["m-saboteaza"])
     assert any("teste" in t for t in de_copiat["m-saboteaza"][2:])
     assert any("cost_pe_comanda(df, canal, luna)" in t for t in de_copiat["m-deleaga"])
-    assert any("58.74" in t for t in de_copiat["m-deleaga"]) is False
+    assert not any("58.74" in t for t in de_copiat["m-deleaga"])
+    assert not any("calculată de mine" in t for t in de_copiat["m-deleaga"])
+    assert "Nu rula încă testele" in de_copiat["m-saboteaza"][0]
+    deleaga = page.locator("main .screen[data-id='m-deleaga']")
+    page.keyboard.press("o")
+    page.click("#cuprins button[data-id='m-deleaga']")
+    assert re.search(r"înlocuiește\s+___\s+cu valoarea", deleaga.inner_text())
     assert any("grafice/dashboard.html" in t and "plotly" in t for t in de_copiat["m-construieste"])
 
 

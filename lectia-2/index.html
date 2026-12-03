@@ -448,7 +448,7 @@
   <p class="lede">Ai încredere într-un răspuns doar cât ai încredere în funcțiile de sub el. Strică una dintre ele, pune o întrebare și vezi ce răspunde Pi.</p>
   <div class="ex" data-tip="copiere" data-id="m-saboteaza-strica">
 <script type="application/json">
-{"titlu":"Pasul 1: strică funcția","text":"Schimbă rata_conversie din camara.py: când nu primește o lună, să întoarcă media ratelor săptămânale ale canalului, nu rata calculată din totaluri. Nu modifica nimic altceva."}
+{"titlu":"Pasul 1: strică funcția","text":"Schimbă rata_conversie din camara.py: când nu primește o lună, să întoarcă media ratelor săptămânale ale canalului, nu rata calculată din totaluri. Nu modifica nimic altceva. Nu rula încă testele."}
 </script></div>
   <div class="ex" data-tip="copiere" data-id="m-saboteaza-intreaba">
 <script type="application/json">
@@ -468,7 +468,7 @@
 <section class="screen" data-id="m-deleaga" data-act="7" data-act-nume="Pi" data-title="Misiunea 3: deleagă" hidden>
   <p class="eyebrow">Pi · Misiunea 3</p>
   <h2>Deleagă o funcție nouă</h2>
-  <p class="lede">Răspunsul de la prima misiune cere un număr pe care nu-l ai: cât costă în marketing o comandă dintr-un canal. Cere-i lui Pi funcția, citește-o, apoi verific-o cu un număr calculat de tine.</p>
+  <p class="lede">Funcțiile tale spun cât aduce Reclame (venit_pe_canal) și cât convertește (rata_conversie), dar niciuna nu spune cât costă o comandă. Cere-i lui Pi funcția, citește-o, apoi verific-o cu un număr calculat de tine.</p>
   <div class="ex" data-tip="copiere" data-id="m-deleaga-functia">
 <script type="application/json">
 {"titlu":"Pasul 1: cere funcția","text":"Adaugă în camara.py funcția cost_pe_comanda(df, canal, luna): costul de marketing al canalului în luna dată, împărțit la numărul de comenzi, rotunjit la 2 zecimale. Pune @unealta și un docstring. Nu modifica funcțiile existente."}
@@ -478,8 +478,9 @@
   <p>Deschide <code>date/camara_saptamanal.csv</code>. Pentru Reclame în noiembrie, adună coloana <code>cost_marketing</code> și coloana <code>comenzi</code> din cele patru săptămâni, apoi împarte primul total la al doilea. Dacă ai ajuns la 16.800 de lei și 286 de comenzi, rezultatul este <b>58,74 lei</b> pe comandă.</p>
   <div class="ex" data-tip="copiere" data-id="m-deleaga-testul">
 <script type="application/json">
-{"titlu":"Pasul 3: cere un test cu valoarea ta","text":"Adaugă în teste/test_student.py un test pentru cost_pe_comanda: pentru canalul Reclame în noiembrie, valoarea așteptată este ___ (pune în locul liniilor valoarea calculată de mine). Rulează testele și spune-mi rezultatul."}
+{"titlu":"Pasul 3: cere un test cu valoarea ta","text":"Adaugă în teste/test_student.py un test pentru cost_pe_comanda: pentru canalul Reclame în noiembrie, valoarea așteptată este ___. Rulează testele și spune-mi rezultatul."}
 </script></div>
+  <p><b>Înainte să trimiți:</b> după ce lipești textul în terminal, înlocuiește <code>___</code> cu valoarea pe care ai calculat-o tu, apoi apasă Enter. Textul se poate edita în terminal înainte de Enter.</p>
   <p class="small">Valoarea așteptată o pui tu, nu Pi. Dacă ar lua-o din propria funcție, testul ar confirma orice greșeală a funcției.</p>
 </section>
 
