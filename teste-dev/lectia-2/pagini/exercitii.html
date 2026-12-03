@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Probă exerciții</title>
+<link rel="stylesheet" href="/lectia-2/assets/stil.css">
+<style>body{overflow:auto;height:auto}main{max-width:50rem;margin:0 auto;padding:1rem;display:flex;flex-direction:column;gap:2rem}</style>
+</head>
+<body>
+<main>
+
+<div class="ex" data-tip="alegere" data-id="t-alegere">
+<script type="application/json">
+{"titlu":"Ce afișează codul?","cod":"pret = 150\nprint(pret * 2)","variante":["150","300","pret * 2"],"corect":1,"predictie":true,"rezultat":"300","explicatie":"Înmulțirea se face înainte de afișare."}
+</script></div>
+
+<div class="ex" data-tip="cosuri" data-id="t-cosuri">
+<script type="application/json">
+{"titlu":"Pune fiecare valoare în coșul ei","cosuri":[{"id":"numar","nume":"Număr"},{"id":"text","nume":"Text"}],
+"cartonase":[{"text":"150","cos":"numar"},{"text":"\"Email\"","cos":"text"},{"text":"3.5","cos":"numar"}]}
+</script></div>
+
+<div class="ex" data-tip="ordine" data-id="t-ordine">
+<script type="application/json">
+{"titlu":"Aranjează liniile","linii":["a = 1","b = 2","c = a + b"],"initial":[2,0,1],"acceptate":[[0,1,2],[1,0,2]]}
+</script></div>
+
+<div class="ex" data-tip="potrivire" data-id="t-potrivire">
+<script type="application/json">
+{"titlu":"Unește","stanga":["len(x)","sum(x)","max(x)"],"dreapta":["cel mai mare","câte elemente","totalul"],"potriviri":[1,2,0]}
+</script></div>
+
+<div class="ex" data-tip="click" data-id="t-click">
+<script type="application/json">
+{"titlu":"Apasă linia cu eroarea","stil":"cod","elemente":[{"text":"a = 1","tinta":"l1"},{"text":"print(a","tinta":"l2"},{"text":"b = 2","tinta":"l3"}],"corect":"l2"}
+</script></div>
+
+<div class="ex" data-tip="gol" data-id="t-gol">
+<script type="application/json">
+{"titlu":"Completează filtrul","cod":"df[df[\"canal\"] == ___]","piese":["\"Reclame\"","\"Email\"","canal"],"goluri":[{"acceptate":["\"Reclame\""]}]}
+</script></div>
+
+<div class="ex" data-tip="glisor" data-id="t-glisor">
+<script type="application/json">
+{"titlu":"Mișcă valorile","cod":"pret = {pret}\ncomenzi = {comenzi}\nvenit = pret * comenzi",
+"glisoare":[{"nume":"pret","min":50,"max":300,"pas":10,"val":100},{"nume":"comenzi","min":10,"max":100,"pas":10,"val":40}],
+"rezultat":{"op":"*","argumente":["pret","comenzi"],"eticheta":"venit"}}
+</script></div>
+
+<div class="ex" data-tip="pas" data-id="t-pas">
+<script type="application/json">
+{"titlu":"Pas cu pas","cod":["pret = 150","comenzi = 60","venit = pret * comenzi"],
+"urma":[{"linie":0,"variabile":{"pret":150}},{"linie":1,"variabile":{"pret":150,"comenzi":60}},{"linie":2,"variabile":{"pret":150,"comenzi":60,"venit":9000}}]}
+</script></div>
+
+<div class="ex" data-tip="copiere" data-id="t-copiere">
+<script type="application/json">
+{"titlu":"Copiază comanda","text":"python -m pip --version"}
+</script></div>
+
+</main>
+<script type="module">
+  import { creeazaStare } from "/lectia-2/assets/js/stare.js";
+  import { monteazaTot } from "/lectia-2/assets/js/exercitii.js";
+  const stare = creeazaStare();
+  window.lectia2 = { stare };
+  window.rezolvateEv = [];
+  document.addEventListener("ex:rezolvat", (e) => window.rezolvateEv.push(e.detail.id));
+  monteazaTot(document, { stare, python: undefined });
+  window.gata = true;
+</script>
+</body>
+</html>

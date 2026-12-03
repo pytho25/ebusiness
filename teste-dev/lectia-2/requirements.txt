@@ -1,0 +1,6 @@
+pandas
+matplotlib
+plotly
+pytest
+playwright
+pytest-playwright

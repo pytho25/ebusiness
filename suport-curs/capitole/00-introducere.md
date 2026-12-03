@@ -44,6 +44,8 @@ Setul de date complet (12 săptămâni, 4 canale) este descris în Anexa C și s
 
 Lecția 1 a cursului există și ca prezentare interactivă (fișierul `lectia-1-interactiva/lectia-1-ebusiness.html`). Ea folosește aceeași Cămară și aceleași cifre. Dacă vrei să te joci cu datele înainte să citești, simulatorul și laboratorul din lecție corespund capitolelor 5 și 9.
 
+Lecția 2 continuă pe aceleași date, dar în Python. În browser citești și completezi cod Python pe datele Cămării de la Dunăre și scrii patru funcții: `rezultat_lunar`, `venit_pe_canal`, `rata_conversie` și `grafic_canale`. Apoi le predai agentului Pi din terminal, care le folosește ca pe niște unelte când îi pui întrebări despre magazin. Lecția se potrivește cu capitolul 8, despre Python pentru analiza datelor.
+
 ## Despre cifre și surse
 
 - Cifrele despre Cămara sunt fictive și marcate ca atare.

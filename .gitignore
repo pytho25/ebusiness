@@ -15,3 +15,13 @@ old/
 
 # Text extracted from the original presentations, kept local only
 suport-curs/surse/
+
+# Dev virtualenv
+.venv-dev/
+__pycache__/
+.pytest_cache/
+
+# The lesson 2 student package is published as is
+!lectia-2/pachet.zip
+# Pyodide standard library, part of the committed distribution
+!lectia-2/assets/python/python_stdlib.zip

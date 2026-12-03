@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Probă Python</title>
+<link rel="stylesheet" href="/lectia-2/assets/stil.css">
+<style>body{overflow:auto;height:auto}main{max-width:50rem;margin:0 auto;padding:1rem;display:flex;flex-direction:column;gap:2rem}</style>
+</head>
+<body>
+<main>
+
+<div class="ex" data-tip="cod" data-id="t-cod">
+<script type="application/json">
+{"titlu":"Rezultatul din septembrie","enunt":"Rulează codul și verifică cifra din Lecția 1.",
+"cod":"import pandas as pd\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\nround(df[df.luna == \"septembrie\"].contributie.sum() - 10000, 2)",
+"asteptat":"18088.0","explicatie":"Aceeași cifră ca în Lecția 1."}
+</script></div>
+
+<div class="ex" data-tip="constructor" data-id="t-constructor">
+<script type="application/json">
+{"titlu":"Construiește calculul","enunt":"Contribuția totală pe fiecare lună.",
+"corect":{"grupeaza":"luna","coloana":"contributie","operatie":"sum"}}
+</script></div>
+
+<div class="ex" data-tip="functie" data-id="t-functie">
+<script type="application/json">
+{"titlu":"Rezultatul unei luni","enunt":"Scrie corpul funcției.","functie":"rezultat_lunar",
+"semnatura":"def rezultat_lunar(df, luna):","doc":"Contribuția lunii minus costurile fixe, rotunjită la 2 zecimale.",
+"indicii":["Primul indiciu.","Al doilea indiciu.","Al treilea indiciu."],"explicatie":"Cele trei luni dau cifrele din Lecția 1."}
+</script></div>
+
+<div class="ex" data-tip="functie" data-id="t-grafic">
+<script type="application/json">
+{"titlu":"Graficul canalelor","functie":"grafic_canale",
+"semnatura":"def grafic_canale(df, luna, cale=None):","doc":"Grafic cu bare: venitul pe canal într-o lună.",
+"indicii":["a","b","c"]}
+</script></div>
+
+<div class="ex" data-tip="alegere" data-id="t-alegere">
+<script type="application/json">
+{"titlu":"Ce afișează codul?","cod":"pret = 150\nprint(pret * 2)","variante":["150","300","pret * 2"],"corect":1}
+</script></div>
+
+</main>
+<script type="module">
+  import { creeazaStare } from "/lectia-2/assets/js/stare.js";
+  import { monteazaTot } from "/lectia-2/assets/js/exercitii.js";
+  import { creeazaPython } from "/lectia-2/assets/js/python.js";
+  const RADACINA = "/lectia-2/assets/python/";
+  // ?timpIncarcareMs=3000 scurteaza limita incarcarii, pentru proba cu incarcarea blocata
+  const limita = Number(new URLSearchParams(location.search).get("timpIncarcareMs")) || undefined;
+  const stare = creeazaStare();
+  const py = creeazaPython({ radacina: RADACINA, timpIncarcareMs: limita });
+  window.lectia2 = { stare, python: py };
+  window.py = py;
+  window.creeazaPython = (optiuni = {}) => creeazaPython({ radacina: RADACINA, ...optiuni });
+  window.rezolvateEv = [];
+  document.addEventListener("ex:rezolvat", (e) => window.rezolvateEv.push(e.detail.id));
+  monteazaTot(document, { stare, python: py });
+  window.gata = true;
+</script>
+</body>
+</html>

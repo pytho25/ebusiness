@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lecția 2 · Python pentru Cămara</title>
+<link rel="stylesheet" href="assets/stil.css">
+<script type="module" src="assets/js/main.js"></script>
+</head>
+<body>
+<div id="app">
+<header class="bar">
+  <div class="brand">Cămara · Lecția 2</div>
+  <nav class="rail" id="sina" aria-label="Progres"></nav>
+  <div class="tools">
+    <span class="status" id="stare-python" data-stare="neincarcat"></span>
+    <button class="tbtn" id="tCuprins" type="button" title="Cuprins și taste (O)">Cuprins</button>
+    <button class="tbtn" id="tNote" type="button" aria-pressed="false" title="Note pentru profesor (N)">Note</button>
+    <div class="meniu-loc">
+      <button class="tbtn" id="tMeniu" type="button" aria-expanded="false" aria-controls="meniu">Meniu</button>
+      <div id="meniu" hidden>
+        <!-- loc pentru butonul de descărcare a pachetului (Task 10) -->
+        <div id="loc-descarcare"></div>
+        <button class="btn ghost" id="bReset" type="button">Șterge progresul</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="stage">
+
+<!-- Deschidere -->
+<section class="screen" data-id="d-rol" data-act="0" data-act-nume="Deschidere" data-title="Unde am rămas">
+  <p class="eyebrow">Lecția 2 · Python pentru Cămara</p>
+  <h1>Comenzile cresc, <mark>rezultatul scade</mark></h1>
+  <p class="lede">La Lecția 1 ați văzut la <b>Cămara de la Dunăre</b> comenzile urcând de la 553 în septembrie la 796 în noiembrie. Rezultatul lunii a coborât în același timp, de la <b>18.088 lei</b> la <b>6.758 lei</b>.</p>
+  <p class="lede">Azi nu mai numărăm cu mâna. Refacem același calcul <b>în cod</b>, ca să-l putem repeta pe orice tabel, oricât de mare. Limbajul se numește Python.</p>
+  <p class="small">Datele sunt fictive, ca la Lecția 1.</p>
+</section>
+
+<section class="screen" data-id="d-predictie" data-act="0" data-act-nume="Deschidere" data-title="Prima predicție" hidden>
+  <h2>Ghicește înainte să rulezi</h2>
+  <p class="lede">Cele trei rânduri de mai jos calculează rezultatul din septembrie: contribuția lunii minus costurile fixe. Citește-le de sus în jos, ca pe o rețetă.</p>
+  <div class="ex" data-tip="alegere" data-id="d-predictie">
+<script type="application/json">
+{"titlu":"Ce va afișa?","cod":"contributie = 28088\ncosturi_fixe = 10000\nprint(contributie - costuri_fixe)","variante":["38088","18088","28088","10000"],"corect":1,"predictie":true,"rezultat":"18088","explicatie":"Exact cifra din Lecția 1. Python a făcut scăderea, iar print a afișat-o.","feedback":{"0":"Aici s-au adunat numerele. Citește semnul dintre ele.","2":"Asta e valoarea primului rând. Ultimul rând face o operație cu ea.","3":"Asta e valoarea celui de-al doilea rând. Ce face ultimul rând cu ambele?"}}
+</script></div>
+  <p class="lede dupa">Ai citit cod și ai prezis rezultatul. Asta e jumătate din meserie.</p>
+</section>
+
+<!-- Actul 1: Valori -->
+<section class="screen" data-id="a1-glisor" data-act="1" data-act-nume="Valori" data-title="Variabile" hidden>
+  <p class="eyebrow">Actul 1 · Valori</p>
+  <h2>O variabilă este o <mark>etichetă</mark> pe o valoare</h2>
+  <p class="lede">Prețul mediu al unei comenzi și numărul de comenzi sunt două numere. Le dai nume, iar al treilea rând le folosește. Săptămâna 1, canalul Căutare: 150 lei, 60 de comenzi. Mișcă glisoarele și urmărește rândul <code>venit</code>.</p>
+  <div class="ex" data-tip="glisor" data-id="a1-glisor">
+<script type="application/json">
+{"titlu":"Mișcă valorile","cod":"pret = {pret}\ncomenzi = {comenzi}\nvenit = pret * comenzi","glisoare":[{"nume":"pret","min":50,"max":300,"pas":10,"val":150},{"nume":"comenzi","min":10,"max":100,"pas":1,"val":60}],"rezultat":{"op":"*","argumente":["pret","comenzi"],"eticheta":"venit"}}
+</script></div>
+  <p class="lede dupa">Semnul <code>=</code> nu înseamnă „egal”, ci „pune această valoare sub această etichetă”. Rândul cu <code>venit</code> se recalculează de fiecare dată.</p>
+</section>
+
+<section class="screen" data-id="a1-cosuri" data-act="1" data-act-nume="Valori" data-title="Tipuri de valori" hidden>
+  <h2>Nu toate valorile sunt de același fel</h2>
+  <p class="lede">Un nume de canal e <b>text</b>. Numărul de comenzi e un număr întreg. Contribuția are zecimale. Un răspuns de tip da sau nu e <b>adevărat sau fals</b>. Python le numește <code>str</code>, <code>int</code>, <code>float</code> și <code>bool</code>, iar fiecare se comportă altfel. Textul se pune între ghilimele.</p>
+  <div class="ex" data-tip="cosuri" data-id="a1-cosuri">
+<script type="application/json">
+{"titlu":"Pune fiecare valoare din tabel în coșul ei","cosuri":[{"id":"text","nume":"Text"},{"id":"intreg","nume":"Număr întreg"},{"id":"zecimal","nume":"Număr cu zecimale"},{"id":"logic","nume":"Adevărat / fals"}],
+"cartonase":[{"text":"\"Email\"","cos":"text"},{"text":"553","cos":"intreg"},{"text":"4050.0","cos":"zecimal"},{"text":"True","cos":"logic"},{"text":"\"noiembrie\"","cos":"text"},{"text":"2380","cos":"intreg"}]}
+</script></div>
+  <p class="lede dupa">Ghilimelele schimbă totul: <code>553</code> este un număr, iar <code>"553"</code> ar fi doar text.</p>
+</section>
+
+<section class="screen" data-id="a1-lista" data-act="1" data-act-nume="Valori" data-title="Liste" hidden>
+  <h2>O listă ține mai multe valori la un loc</h2>
+  <p class="lede">Cele patru canale ale Cămării încap într-o singură variabilă. Fiecare element are un număr de ordine, iar <b>numărătoarea începe de la zero</b>.</p>
+  <pre class="ex-cod">canale = ["Căutare", "Reclame", "Email", "Direct"]</pre>
+  <div class="ex" data-tip="click" data-id="a1-lista">
+<script type="application/json">
+{"titlu":"Apasă pe canale[2]","stil":"lista","elemente":[{"text":"Căutare","tinta":"c0"},{"text":"Reclame","tinta":"c1"},{"text":"Email","tinta":"c2"},{"text":"Direct","tinta":"c3"}],"corect":"c2","feedback":"Nu acesta. Numărătoarea începe de la zero: primul element este canale[0]."}
+</script></div>
+  <p class="lede dupa">Primul element are numărul 0, al treilea are numărul 2. Cu <code>canale[2]</code> iei elementul de la poziția 2.</p>
+</section>
+
+<section class="screen" data-id="a1-dictionar" data-act="1" data-act-nume="Valori" data-title="Dicționare" hidden>
+  <h2>Un dicționar are etichete în loc de numere</h2>
+  <p class="lede">Pentru o lună întreagă, cifrele au nume: vizite, comenzi, venit. Un dicționar leagă fiecare <b>cheie</b> de o valoare. Aici, septembrie.</p>
+  <pre class="ex-cod">luna = {"vizite": 18860, "comenzi": 553, "venit": 85400}</pre>
+  <div class="ex" data-tip="click" data-id="a1-dictionar">
+<script type="application/json">
+{"titlu":"Apasă pe luna[\"comenzi\"]","stil":"lista","elemente":[{"text":"\"vizite\": 18860","tinta":"vizite"},{"text":"\"comenzi\": 553","tinta":"comenzi"},{"text":"\"venit\": 85400","tinta":"venit"}],"corect":"comenzi","feedback":"Nu acesta. Între paranteze drepte scrii cheia pe care o cauți."}
+</script></div>
+  <p class="lede dupa">Cu <code>luna["comenzi"]</code> primești 553. Un tabel întreg este, la urma urmei, o colecție de astfel de coloane cu nume.</p>
+</section>
+
+<!-- Actul 2: Decizii și repetiții -->
+<section class="screen" data-id="a2-predictie" data-act="2" data-act-nume="Decizii și repetiții" data-title="Decizii cu if" hidden>
+  <p class="eyebrow">Actul 2 · Decizii și repetiții</p>
+  <h2>Codul poate <mark>alege</mark></h2>
+  <p class="lede">Rândul cu <code>if</code> pune o întrebare. Dacă răspunsul e „da”, rândurile mutate spre dreapta se execută. Dacă nu, sunt sărite. Contribuția canalului Reclame a fost de -751,8 lei în săptămâna 5 și de 256,0 lei în săptămâna 1.</p>
+  <div class="ex" data-tip="alegere" data-id="a2-predictie">
+<script type="application/json">
+{"titlu":"Ce va afișa?","cod":"contributie = -751.8\nif contributie < 0:\n    print(\"pierdere\")\n\ncontributie = 256.0\nif contributie < 0:\n    print(\"pierdere\")","variante":["Nimic","„pierdere” o singură dată","„pierdere” de două ori","256.0"],"corect":1,"predictie":true,"rezultat":"pierdere","explicatie":"Prima întrebare are răspunsul „da”, a doua „nu”. Un if cu răspuns „nu” nu face nimic.","feedback":{"0":"Prima valoare e negativă. Răspunde la întrebarea if pentru ea.","2":"A doua valoare nu e sub zero. Se mai execută rândul pentru ea?","3":"print afișează doar ce i-ai cerut, iar în cod nu apare print(contributie)."}}
+</script></div>
+  <p class="lede dupa">Semnul <code>&lt;</code> compară. Rezultatul comparării este adevărat sau fals, valorile din Actul 1.</p>
+</section>
+
+<section class="screen" data-id="a2-pas" data-act="2" data-act-nume="Decizii și repetiții" data-title="Repetiții cu for" hidden>
+  <h2>O buclă face aceeași muncă de mai multe ori</h2>
+  <p class="lede">Cele patru săptămâni din octombrie, canalul Reclame. Rândul <code>for</code> ia pe rând fiecare valoare din listă, iar rândurile mutate spre dreapta se repetă pentru fiecare. Apasă „Următorul” și urmărește tabelul de variabile.</p>
+  <div class="ex" data-tip="pas" data-id="a2-pas">
+<script type="application/json">
+{"titlu":"Pas cu pas: adunăm contribuția","cod":["contributii = [-751.8, -1762.36, -2298.3, -2668.45]","total = 0","for contributie in contributii:","    total = total + contributie","print(total)"],
+"urma":[
+{"linie":0,"variabile":{"contributii":"[-751.8, -1762.36, -2298.3, -2668.45]"}},
+{"linie":1,"variabile":{"contributii":"[...]","total":0}},
+{"linie":2,"variabile":{"contributii":"[...]","total":0,"contributie":-751.8}},
+{"linie":3,"variabile":{"contributii":"[...]","total":-751.8,"contributie":-751.8}},
+{"linie":2,"variabile":{"contributii":"[...]","total":-751.8,"contributie":-1762.36}},
+{"linie":3,"variabile":{"contributii":"[...]","total":-2514.16,"contributie":-1762.36}},
+{"linie":2,"variabile":{"contributii":"[...]","total":-2514.16,"contributie":-2298.3}},
+{"linie":3,"variabile":{"contributii":"[...]","total":-4812.46,"contributie":-2298.3}},
+{"linie":2,"variabile":{"contributii":"[...]","total":-4812.46,"contributie":-2668.45}},
+{"linie":3,"variabile":{"contributii":"[...]","total":-7480.91,"contributie":-2668.45}},
+{"linie":4,"variabile":{"contributii":"[...]","total":-7480.91,"contributie":-2668.45},"iesire":"-7480.91"}
+]}
+</script></div>
+  <p class="lede dupa">Patru săptămâni de Reclame au pierdut împreună 7.480,91 lei. Bucla a făcut adunarea de patru ori, fără ca tu să scrii patru rânduri.</p>
+</section>
+
+<section class="screen" data-id="a2-gol" data-act="2" data-act-nume="Decizii și repetiții" data-title="if în buclă" hidden>
+  <h2>Decizie și repetiție, împreună</h2>
+  <p class="lede">Tabelul are 48 de rânduri: 12 săptămâni, 4 canale. Vrem să numărăm câte rânduri au contribuția sub zero. Completează comparația, apoi rulează codul.</p>
+  <div class="ex" data-tip="gol" data-id="a2-gol-completare">
+<script type="application/json">
+{"titlu":"Completează condiția","cod":"pierderi = 0\nfor contributie in df[\"contributie\"]:\n    if contributie ___ 0:\n        pierderi = pierderi + 1","piese":["<",">","==","!="],"goluri":[{"acceptate":["<"]}]}
+</script></div>
+  <div class="ex" data-tip="cod" data-id="a2-gol">
+<script type="application/json">
+{"titlu":"Rulează codul completat","enunt":"Rândurile de la început încarcă tabelul în df. Apasă Rulează.","cod":"import pandas as pd\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\n\npierderi = 0\nfor contributie in df[\"contributie\"]:\n    if contributie < 0:\n        pierderi = pierderi + 1\nprint(pierderi)","asteptat":"8","explicatie":"Opt săptămâni pe pierdere, și toate sunt la canalul Reclame."}
+</script></div>
+  <p class="lede dupa">Opt din 48 de rânduri, toate la Reclame. Nu toate canalele au problema, ci unul singur.</p>
+</section>
+
+<!-- Actul 3: Tabelul -->
+<section class="screen" data-id="a3-coloana" data-act="3" data-act-nume="Tabelul" data-title="Tabelul" hidden>
+  <p class="eyebrow">Actul 3 · Tabelul</p>
+  <h2>Un tabel are <mark>rânduri</mark> și <mark>coloane</mark></h2>
+  <p class="lede">În Python, tabelul din fișierul Cămării se numește <b>DataFrame</b>, iar noi îl vom ține în variabila <code>df</code>. Fiecare rând este o săptămână pe un canal, fiecare coloană un fel de cifră. Iată câteva coloane din primele rânduri.</p>
+  <div class="ex" data-tip="click" data-id="a3-coloana">
+<script type="application/json">
+{"titlu":"Apasă pe coloana care spune cât rămâne după costuri","stil":"tabel","antet":["saptamana","canal","comenzi","venit","cost_marketing","contributie"],"randuri":[[1,"Căutare",60,9000,0,3210.0],[2,"Căutare",60,9000,0,3210.0],[3,"Căutare",61,9150,0,3263.5],[4,"Căutare",60,9000,0,3210.0]],"corect":"col5","feedback":"Nu această coloană. Caută cea care rămâne după ce scazi costurile."}
+</script></div>
+  <p class="lede dupa">Coloana <code>contributie</code> este chiar ce a mai rămas din venit după costurile de marketing și de livrare.</p>
+</section>
+
+<section class="screen" data-id="a3-celula" data-act="3" data-act-nume="Tabelul" data-title="O celulă" hidden>
+  <h2>Găsește celula care contează</h2>
+  <p class="lede">O singură cifră, la intersecția dintre un rând și o coloană, poate conta. Mai jos sunt cele opt săptămâni de după septembrie ale canalului Reclame.</p>
+  <div class="ex" data-tip="click" data-id="a3-celula">
+<script type="application/json">
+{"titlu":"Găsește cea mai slabă săptămână","stil":"tabel","antet":["saptamana","canal","comenzi","contributie"],"randuri":[[5,"Reclame",30,-751.8],[6,"Reclame",43,-1762.36],[7,"Reclame",54,-2298.3],[8,"Reclame",61,-2668.45],[9,"Reclame",68,-2938.6],[10,"Reclame",72,-2864.4],[11,"Reclame",74,-2827.3],[12,"Reclame",72,-2864.4]],"corect":"r4c3","feedback":"Nu aceasta. Cea mai slabă săptămână are cea mai mică contribuție, adică numărul cel mai negativ."}
+</script></div>
+  <p class="lede dupa">Săptămâna 9, Reclame: -2.938,60 lei. Comenzile urcă, dar contribuția nu a început încă să se întoarcă.</p>
+</section>
+
+<section class="screen" data-id="a3-selectie" data-act="3" data-act-nume="Tabelul" data-title="Selecția rândurilor" hidden>
+  <h2>Ceri tabelului doar rândurile care te interesează</h2>
+  <p class="lede">Nu vrei să citești 48 de rânduri. Alegi un canal și o lună, iar Python păstrează numai rândurile potrivite. Alege <b>Reclame</b> și <b>octombrie</b> și urmărește linia de cod care s-a format.</p>
+  <div class="ex" data-tip="constructor" data-id="a3-selectie">
+<script type="application/json">
+{"titlu":"Alege canalul și luna","liste":[{"nume":"canal","eticheta":"Canal","optiuni":["Căutare","Direct","Email","Reclame"]},{"nume":"luna","eticheta":"Luna","optiuni":["septembrie","octombrie","noiembrie"]}],"sablon":"df[(df[\"canal\"] == \"{canal}\") & (df[\"luna\"] == \"{luna}\")]","corect":{"canal":"Reclame","luna":"octombrie"},"enunt":"Alege Reclame și octombrie, apoi rulează.","explicatie":"Patru rânduri, patru săptămâni, toate cu contribuția negativă."}
+</script></div>
+  <p class="lede dupa">Condiția din interiorul parantezelor drepte este un filtru. Rândurile pentru care e adevărată rămân, restul dispar.</p>
+</section>
+
+<section class="screen" data-id="a3-gol-filtru" data-act="3" data-act-nume="Tabelul" data-title="Filtrul pe canal" hidden>
+  <h2>Scrie tu filtrul</h2>
+  <p class="lede">Vrem doar rândurile canalului Reclame. Este text, deci are nevoie de ghilimele, iar litera mare contează. Completează golul, apoi rulează.</p>
+  <div class="ex" data-tip="gol" data-id="a3-gol-filtru-completare">
+<script type="application/json">
+{"titlu":"Completează filtrul","cod":"df[df[\"canal\"] == ___]","piese":["\"Reclame\"","Reclame","\"reclame\""],"goluri":[{"acceptate":["\"Reclame\""]}]}
+</script></div>
+  <div class="ex" data-tip="cod" data-id="a3-gol-filtru">
+<script type="application/json">
+{"titlu":"Rulează filtrul","enunt":"Numărăm rândurile rămase.","cod":"import pandas as pd\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\n\nreclame = df[df[\"canal\"] == \"Reclame\"]\nprint(len(reclame))","asteptat":"12","explicatie":"Douăsprezece rânduri, câte unul pe săptămână."}
+</script></div>
+  <p class="lede dupa">Fără ghilimele, Python ar căuta o variabilă numită Reclame. Cu „reclame” scris mic, nu ar găsi niciun rând.</p>
+</section>
+
+<section class="screen" data-id="a3-gol-coloana" data-act="3" data-act-nume="Tabelul" data-title="O coloană nouă" hidden>
+  <h2>Din coloanele vechi faci una nouă</h2>
+  <p class="lede">Rata de conversie spune câte vizite se transformă în comenzi: comenzi împărțite la vizite, înmulțit cu 100. Completează numele coloanei, apoi rulează.</p>
+  <div class="ex" data-tip="gol" data-id="a3-gol-coloana-completare">
+<script type="application/json">
+{"titlu":"Completează formula","cod":"df[\"rata\"] = df[\"comenzi\"] / df[___] * 100","piese":["\"vizite\"","\"venit\"","vizite"],"goluri":[{"acceptate":["\"vizite\""]}]}
+</script></div>
+  <div class="ex" data-tip="cod" data-id="a3-gol-coloana">
+<script type="application/json">
+{"titlu":"Rulează formula","enunt":"Afișăm rata primului rând: săptămâna 1, Căutare.","cod":"import pandas as pd\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\n\ndf[\"rata\"] = df[\"comenzi\"] / df[\"vizite\"] * 100\nprint(round(df[\"rata\"][0], 2))","asteptat":"2.52","explicatie":"60 de comenzi din 2.380 de vizite: 2,52 la sută."}
+</script></div>
+  <p class="lede dupa">O singură linie a calculat rata pentru toate cele 48 de rânduri. Fără nicio buclă scrisă de mână.</p>
+</section>
+
+<section class="screen" data-id="a3-constructor" data-act="3" data-act-nume="Tabelul" data-title="Rezultatul lunii, din cod" hidden>
+  <h2>Cifrele din Lecția 1, regăsite în cod</h2>
+  <p class="lede">Grupezi rândurile după lună, iei coloana <code>contributie</code> și le aduni. Alege <b>luna</b>, <b>contributie</b> și <b>sum</b>, apoi rulează. Obții 28.088, 20.203,09 și 16.758,05 lei.</p>
+  <div class="ex" data-tip="constructor" data-id="a3-constructor">
+<script type="application/json">
+{"titlu":"Grupează și adună","corect":{"grupeaza":"luna","coloana":"contributie","operatie":"sum"},"enunt":"Rezultatul lunii este contribuția minus costurile fixe. Mai întâi contribuția pe lună.","explicatie":"Contribuția pe fiecare lună, adunată din toate canalele."}
+</script></div>
+  <p class="lede">Din contribuție se scad încă 10.000 lei costuri fixe pe lună. Rulează și pasul acesta. Pandas afișează lunile în ordine alfabetică, nu în cea a calendarului: noiembrie, octombrie, septembrie.</p>
+  <div class="ex" data-tip="cod" data-id="a3-rezultat">
+<script type="application/json">
+{"titlu":"Scade costurile fixe","enunt":"Același calcul, cu scăderea costurilor fixe pentru fiecare lună.","cod":"import pandas as pd\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\n\npe_luna = df.groupby(\"luna\")[\"contributie\"].sum()\nfor luna, suma in pe_luna.items():\n    print(luna, round(suma - 10000, 2))","asteptat":"noiembrie 6758.05\noctombrie 10203.09\nseptembrie 18088.0","explicatie":"18.088 în septembrie și 6.758,05 în noiembrie: aceleași cifre ca în Lecția 1."}
+</script></div>
+  <p class="lede dupa">Aceleași cifre ca în Lecția 1, de data asta scoase de cod. Pe un tabel de un milion de rânduri, calculul ar arăta la fel.</p>
+</section>
+
+<!-- Actul 4: Funcții -->
+<section class="screen" data-id="a4-anatomie" data-act="4" data-act-nume="Funcții" data-title="Anatomia unei funcții" hidden>
+  <p class="eyebrow">Actul 4 · Funcții</p>
+  <h2>O funcție este o <mark>rețetă cu nume</mark></h2>
+  <p class="lede">Ai folosit deja funcții gata făcute: <code>print</code>, <code>round</code>, <code>len</code>. De acum le scriem noi. Rândul <code>def</code> dă numele funcției și spune ce primește, iar <code>return</code> spune ce întoarce. Iată una mică, pentru venitul unei săptămâni: prețul unei comenzi înmulțit cu numărul de comenzi.</p>
+  <pre class="ex-cod">def venit_total(pret, comenzi):
+    return pret * comenzi</pre>
+  <div class="ex" data-tip="click" data-id="a4-anatomie">
+<script type="application/json">
+{"titlu":"Apasă pe numele funcției","stil":"lista","elemente":[{"text":"venit_total","tinta":"nume"},{"text":"pret","tinta":"p1"},{"text":"comenzi","tinta":"p2"},{"text":"pret * comenzi","tinta":"intoarce"}],"corect":"nume","feedback":"Nu acesta. Numele stă imediat după def."}
+</script></div>
+  <div class="ex" data-tip="click" data-id="a4-anatomie-parametru">
+<script type="application/json">
+{"titlu":"Apasă pe un parametru","stil":"lista","elemente":[{"text":"venit_total","tinta":"nume"},{"text":"pret","tinta":"p1"},{"text":"comenzi","tinta":"p2"},{"text":"pret * comenzi","tinta":"intoarce"}],"corect":["p1","p2"],"feedback":"Nu acesta. Parametrii sunt cuvintele din paranteza de după nume: ce primește funcția."}
+</script></div>
+  <div class="ex" data-tip="click" data-id="a4-anatomie-intoarce">
+<script type="application/json">
+{"titlu":"Apasă pe ce întoarce funcția","stil":"lista","elemente":[{"text":"venit_total","tinta":"nume"},{"text":"pret","tinta":"p1"},{"text":"comenzi","tinta":"p2"},{"text":"pret * comenzi","tinta":"intoarce"}],"corect":"intoarce","feedback":"Nu acesta. Ce întoarce funcția stă după cuvântul return."}
+</script></div>
+  <p class="lede dupa">Nume, parametri, valoare întoarsă. Cu <code>venit_total(150, 60)</code> primești 9000, venitul din săptămâna 1 la Căutare.</p>
+</section>
+
+<section class="screen" data-id="a4-ordine" data-act="4" data-act-nume="Funcții" data-title="Liniile unei funcții" hidden>
+  <h2>Corpul funcției se citește de sus în jos</h2>
+  <p class="lede">Iată liniile funcției <code>rezultat_lunar</code>, cea care va da cifrele din Lecția 1 pentru orice lună. Sunt amestecate. Mutarea unei linii cere să apeși întâi una, apoi pe locul ei. Fiecare linie are nevoie de ce a fost definit mai sus.</p>
+  <div class="ex" data-tip="ordine" data-id="a4-ordine">
+<script type="application/json">
+{"titlu":"Pune liniile în ordine","linii":["def rezultat_lunar(df, luna):","    luna_aleasa = df[df[\"luna\"] == luna]","    contributie = luna_aleasa[\"contributie\"].sum()","    return round(contributie - COSTURI_FIXE_LUNA, 2)"],"acceptate":[[0,1,2,3]],"initial":[2,0,3,1]}
+</script></div>
+  <p class="lede dupa">Definiția, apoi filtrul, apoi suma, apoi rezultatul. Ordinea contează: <code>contributie</code> nu există până nu rulează linia care o calculează.</p>
+</section>
+
+<section class="screen" data-id="a4-greseala" data-act="4" data-act-nume="Funcții" data-title="O greșeală frecventă" hidden>
+  <h2>Un singur semn în plus sau în minus</h2>
+  <p class="lede">Funcția de mai jos ar trebui să întoarcă doar rândurile canalului Reclame. Nu pornește. Caută linia greșită.</p>
+  <div class="ex" data-tip="click" data-id="a4-greseala">
+<script type="application/json">
+{"titlu":"Apasă pe linia greșită","stil":"cod","elemente":[{"text":"def doar_reclame(df):","tinta":"l0"},{"text":"    reclame = df[df[\"canal\"] = \"Reclame\"]","tinta":"l1"},{"text":"    return reclame","tinta":"l2"}],"corect":"l1","feedback":"Nu această linie. Caută comparația: ce semn ai pus între df[\"canal\"] și \"Reclame\"?"}
+</script></div>
+  <p class="lede dupa">Un egal pune o valoare sub o etichetă, două egaluri compară. Python spune el însuși: „SyntaxError: cannot assign to subscript here. Maybe you meant '==' instead of '='?”.</p>
+</section>
+
+<section class="screen" data-id="a4-f1" data-act="4" data-act-nume="Funcții" data-title="Funcția rezultat_lunar" hidden>
+  <h2>Prima ta funcție: rezultatul lunii</h2>
+  <p class="lede">Funcția primește tabelul și o lună și întoarce rezultatul lunii: contribuția adunată, minus costurile fixe, rotunjit la 2 zecimale. Filtrul pe lună este deja scris. Tu adaugi suma și scăderea. Testele de mai jos sunt cifrele din Lecția 1.</p>
+  <div class="ex" data-tip="functie" data-id="a4-f1">
+<script type="application/json">
+{"titlu":"rezultat_lunar","enunt":"Completează corpul funcției, apoi apasă „Rulează testele”.","functie":"rezultat_lunar","semnatura":"def rezultat_lunar(df, luna):","doc":"Contribuția lunii minus costurile fixe, rotunjită la 2 zecimale.","start":"luna_aleasa = df[df[\"luna\"] == luna]\n# Continuă: adună contribuția, scade costurile fixe, rotunjește.","indicii":["Ai deja rândurile lunii în luna_aleasa. Mai întâi adună coloana contributie din ele: luna_aleasa[\"contributie\"].sum().","Din suma aceea scazi COSTURI_FIXE_LUNA, o valoare deja definită în camara.py. Rezultatul se rotunjește la 2 zecimale cu round(..., 2).","Aproape tot rândul: return round(luna_aleasa[\"contributie\"].sum() - ___, 2). Pune în gol numele constantei cu costurile fixe."],"explicatie":"Septembrie, octombrie și noiembrie dau 18.088, 10.203,09 și 6.758,05 lei."}
+</script></div>
+  <p class="lede dupa">Funcția dă cifrele din Lecția 1 pentru oricare dintre luni, cu o singură linie de apel.</p>
+</section>
+
+<section class="screen" data-id="a4-f2" data-act="4" data-act-nume="Funcții" data-title="Funcția venit_pe_canal" hidden>
+  <h2>Venitul fiecărui canal, de la cel mai mare la cel mai mic</h2>
+  <p class="lede">A doua funcție întoarce, pentru o lună, venitul fiecărui canal, începând cu cel mai bun. Filtrul pe lună este iar dat. Tu scrii gruparea după canal și sortarea. Pentru noiembrie, Căutare trebuie să fie prima.</p>
+  <div class="ex" data-tip="functie" data-id="a4-f2">
+<script type="application/json">
+{"titlu":"venit_pe_canal","enunt":"Completează corpul funcției, apoi apasă „Rulează testele”.","functie":"venit_pe_canal","semnatura":"def venit_pe_canal(df, luna):","doc":"Venitul fiecărui canal într-o lună, de la cel mai mare la cel mai mic.","start":"luna_aleasa = df[df[\"luna\"] == luna]\n# Continuă: grupează după canal, adună venitul, sortează.","indicii":["După filtru, grupează rândurile după canal și ia coloana venit: luna_aleasa.groupby(\"canal\")[\"venit\"].","Adună venitul fiecărui canal cu .sum(). Rezultatul este o serie, cu numele canalelor ca etichete.","Rămâne ordinea: return luna_aleasa.groupby(\"canal\")[\"venit\"].sum().sort_values(___). Cu ce valoare pentru ascending ajungi de la cel mai mare la cel mai mic?"],"explicatie":"Căutare, Reclame, Email, Direct: ordinea din noiembrie."}
+</script></div>
+  <p class="lede dupa">Gruparea și sortarea sunt aceleași pe care le-ai făcut cu mâna în Lecția 1, doar că acum le poți chema pentru orice lună.</p>
+</section>
+
+<section class="screen" data-id="a4-f3" data-act="4" data-act-nume="Funcții" data-title="Funcția rata_conversie" hidden>
+  <h2>Rata de conversie, cu o capcană</h2>
+  <p class="lede">Rata de conversie înseamnă câte comenzi vin la 100 de vizite. Funcția primește un canal și, opțional, o lună. Fără lună, calculează pe tot intervalul. Un canal scris greșit trebuie să dea o eroare care arată canalele valide. Aici scrii singur tot corpul.</p>
+  <div class="ex" data-tip="functie" data-id="a4-f3">
+<script type="application/json">
+{"titlu":"rata_conversie","enunt":"Scrie corpul funcției, apoi apasă „Rulează testele”.","functie":"rata_conversie","semnatura":"def rata_conversie(df, canal, luna=None):","doc":"Comenzi la 100 de vizite pentru un canal, opțional pe o lună.","indicii":["Filtrează întâi canalul: selectie = df[df[\"canal\"] == canal]. Dacă luna nu este None, filtrează și după lună, cu un if.","Atenție la capcană: rata se calculează din totaluri, nu ca media ratelor săptămânale. Adună comenzile, adună vizitele, apoi împarte. Pentru Reclame, media ratelor dă 1,87, iar totalurile dau 1,82.","Un canal necunoscut cere un ValueError, de pus înaintea filtrului:\ncanale = sorted(df[\"canal\"].unique())\nif canal not in canale:\n    raise ValueError(f\"Canal necunoscut: {canal!r}. Canale valide: {', '.join(canale)}\")\nPe ultimul rând: return round(___ / ___ * 100, 2), cu totalul comenzilor și totalul vizitelor din selecție."],"explicatie":"Rata vine din totaluri, deci Reclame dă 1,82 pe tot intervalul."}
+</script></div>
+  <p class="lede dupa">Media ratelor săptămânale și rata din totaluri nu sunt același număr. Săptămânile cu multe vizite trebuie să conteze mai mult, iar împărțirea totalurilor se ocupă de asta.</p>
+</section>
+
+<section class="screen" data-id="a4-docstring" data-act="4" data-act-nume="Funcții" data-title="Docstring-uri" hidden>
+  <h2>Funcția ta merge. Poate s-o folosească și altcineva?</h2>
+  <p class="lede">Primul text dintr-o funcție, între trei ghilimele, se numește <b>docstring</b>. Este ce citește un coleg care deschide fișierul și vrea să știe ce face funcția și când s-o folosească. Mai întâi, alege descrierea cea mai utilă pentru <code>rata_conversie</code>.</p>
+  <div class="ex" data-tip="alegere" data-id="a4-docstring-alegere">
+<script type="application/json">
+{"titlu":"Care descriere îi folosește unui coleg?","variante":["Calculează rata.","Comenzi la 100 de vizite pentru un canal, opțional pe o lună. Fără lună, se folosesc toate lunile.","Filtrează canalul, adună comenzile și vizitele, împarte și înmulțește cu 100."],"corect":1,"explicatie":"Spune ce întoarce funcția și ce se întâmplă fără lună: exact ce îi trebuie unui coleg ca s-o folosească.","feedback":{"0":"Prea scurt: care rată, în ce unitate, pentru ce?","2":"Spune cum lucrează funcția, nu când o folosești. Colegul vrea să afle ce primește și ce întoarce."}}
+</script></div>
+  <p class="lede">Acum scrie câte un docstring pentru fiecare dintre cele trei funcții. Măcar o propoziție fiecare, în cuvintele tale: ce întoarce funcția și când o folosești.</p>
+  <div class="ex" data-tip="docstring" data-id="a4-docstring">
+<script type="application/json">
+{"titlu":"Docstring-urile funcțiilor tale","enunt":"Textul tău va apărea în funcții și în fișierul camara.py.","functii":[{"nume":"rezultat_lunar","semnatura":"def rezultat_lunar(df, luna):","indiciu":"Ce întoarce funcția și pentru ce lună?"},{"nume":"venit_pe_canal","semnatura":"def venit_pe_canal(df, luna):","indiciu":"Ce întoarce funcția și în ce ordine?"},{"nume":"rata_conversie","semnatura":"def rata_conversie(df, canal, luna=None):","indiciu":"Ce măsoară rata și ce se întâmplă fără lună?"}]}
+</script></div>
+  <p class="lede dupa">Textul tău apare acum în funcțiile din ecranele de mai înainte și va fi în camara.py. Funcția ar merge și fără el, dar cu el o poate folosi altcineva.</p>
+</section>
+
+<!-- Actul 5: Grafice -->
+<section class="screen" data-id="a5-potrivire" data-act="5" data-act-nume="Grafice" data-title="Ce grafic pentru ce întrebare" hidden>
+  <p class="eyebrow">Actul 5 · Grafice</p>
+  <h2>Fiecare întrebare cere alt grafic</h2>
+  <p class="lede">Un grafic bun răspunde la o întrebare. Potrivește fiecare întrebare despre Cămară cu tipul de grafic care i se potrivește. Unul din tipuri rămâne nefolosit.</p>
+  <div class="ex" data-tip="potrivire" data-id="a5-potrivire">
+<script type="application/json">
+{"titlu":"Potrivește întrebarea cu graficul","stanga":["Care canal a adus cel mai mare venit în noiembrie?","Cum au evoluat comenzile săptămână de săptămână?","Cresc comenzile odată cu bugetul de marketing?"],"dreapta":["Linie","Dispersie","Bare","Plăcintă"],"potriviri":[2,0,1]}
+</script></div>
+  <p class="lede dupa">Bare pentru a compara categorii, linie pentru timp, dispersie pentru legătura dintre două numere. Plăcinta se potrivește rar, pentru că ochiul compară greu unghiuri.</p>
+</section>
+
+<section class="screen" data-id="a5-gol-bare" data-act="5" data-act-nume="Grafice" data-title="Primul grafic cu bare" hidden>
+  <h2>Un grafic cu bare, din două liste</h2>
+  <p class="lede">Pe axa orizontală stau etichetele (numele canalelor), iar înălțimile sunt venitul. În variabila <code>venit</code> ai deja venitul din noiembrie, pe canale. Completează <code>ax.bar</code>: întâi etichetele, apoi înălțimile.</p>
+  <div class="ex" data-tip="gol" data-id="a5-gol-bare-completare">
+<script type="application/json">
+{"titlu":"Completează apelul","cod":"fig, ax = plt.subplots()\nax.bar(___, ___)","piese":["venit.index","venit.values","df"],"goluri":[{"acceptate":["venit.index"]},{"acceptate":["venit.values"]}]}
+</script></div>
+  <div class="ex" data-tip="cod" data-id="a5-gol-bare">
+<script type="application/json">
+{"titlu":"Rulează graficul","enunt":"Rândurile de la început pregătesc venitul din noiembrie. Apasă Rulează.","cod":"import pandas as pd\nimport matplotlib.pyplot as plt\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\nvenit = df[df[\"luna\"] == \"noiembrie\"].groupby(\"canal\")[\"venit\"].sum().sort_values(ascending=False)\n\nfig, ax = plt.subplots()\nax.bar(venit.index, venit.values)","explicatie":"Patru bare, câte una pe canal, de la Căutare la Direct."}
+</script></div>
+  <p class="lede dupa">Eticheta merge pe orizontală, înălțimea pe verticală. Funcția <code>grafic_canale</code>, pe care o scrii la sfârșitul acestui act, va face exact asta pentru orice lună.</p>
+</section>
+
+<section class="screen" data-id="a5-axa" data-act="5" data-act-nume="Grafice" data-title="Axa care minte" hidden>
+  <h2>Un grafic poate minți fără nicio cifră greșită</h2>
+  <p class="lede">Ai văzut în Lecția 1 ce face o axă care nu pornește de la zero. Venitul din noiembrie pe canale este 37.350, 30.030, 21.285 și 20.460 lei. Rulează graficul cu axa începând de la 20.000 și privește Direct.</p>
+  <div class="ex" data-tip="cod" data-id="a5-axa-problema">
+<script type="application/json">
+{"titlu":"Axa de la 20.000","enunt":"Aceleași date, cu axa verticală tăiată jos.","cod":"import pandas as pd\nimport matplotlib.pyplot as plt\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\nvenit = df[df[\"luna\"] == \"noiembrie\"].groupby(\"canal\")[\"venit\"].sum().sort_values(ascending=False)\n\nfig, ax = plt.subplots()\nax.bar(venit.index, venit.values)\nax.set_ylim(20000)","explicatie":"Direct arată aproape de zero, iar Căutare pare de aproape 38 de ori mai mare. În realitate, diferența este de 1,8 ori."}
+</script></div>
+  <p class="lede">Barele își arată valoarea prin înălțime, deci axa trebuie să înceapă de la zero. Completează limita de jos, apoi rulează graficul corectat.</p>
+  <div class="ex" data-tip="gol" data-id="a5-axa-completare">
+<script type="application/json">
+{"titlu":"Pune limita de jos a axei","cod":"ax.set_ylim(___)","piese":["0","20000","35000"],"goluri":[{"acceptate":["0"]}]}
+</script></div>
+  <div class="ex" data-tip="cod" data-id="a5-axa">
+<script type="application/json">
+{"titlu":"Rulează graficul corectat","enunt":"Aceleași bare, cu axa de la zero.","cod":"import pandas as pd\nimport matplotlib.pyplot as plt\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\nvenit = df[df[\"luna\"] == \"noiembrie\"].groupby(\"canal\")[\"venit\"].sum().sort_values(ascending=False)\n\nfig, ax = plt.subplots()\nax.bar(venit.index, venit.values)\nax.set_ylim(0)","explicatie":"Acum înălțimile sunt proporționale cu venitul: Căutare are puțin sub dublul lui Direct."}
+</script></div>
+  <p class="lede dupa">Graficul acesta spune adevărul: Direct are puțin peste jumătate din venitul lui Căutare, nu o fărâmă. Funcția ta de grafic va avea de acum <code>ax.set_ylim(bottom=0)</code> în ea.</p>
+</section>
+
+<section class="screen" data-id="a5-f4" data-act="5" data-act-nume="Grafice" data-title="Funcția grafic_canale" hidden>
+  <h2>A patra funcție: graficul canalelor</h2>
+  <p class="lede">Pune cap la cap ce ai învățat. Funcția primește tabelul și o lună și întoarce un grafic cu bare: venitul pe canal, cu axa de la zero, cu titlul care conține luna și cu axa verticală numită „Venit (lei)”. Dacă primește o cale de fișier, salvează graficul acolo. Folosește funcția <code>venit_pe_canal</code> din ecranele dinainte.</p>
+  <div class="ex" data-tip="functie" data-id="a5-f4">
+<script type="application/json">
+{"titlu":"grafic_canale","enunt":"Scrie corpul funcției, apoi apasă „Rulează testele”. Graficul apare sub teste.","functie":"grafic_canale","semnatura":"def grafic_canale(df, luna, cale=None):","doc":"Grafic cu bare: venitul pe canal într-o lună.","indicii":["Începe cu venit = venit_pe_canal(df, luna) și cu fig, ax = plt.subplots(). Funcția venit_pe_canal trebuie să fi trecut mai devreme testele.","Desenează barele cu ax.bar(venit.index, venit.values). Apoi limita de jos: ax.set_ylim(bottom=0). Titlul cu luna, într-un f-string, prin ax.set_title, iar axa verticală prin ax.set_ylabel(\"Venit (lei)\").","La final salvezi doar dacă ai primit o cale: if cale is not None: fig.savefig(___). Ultima linie este return fig."],"explicatie":"Patru bare, axa de la zero, titlu și etichetă: graficul poate fi dat mai departe."}
+</script></div>
+  <p class="lede dupa">Patru funcții scrise de tine trec toate testele. Ele ajung în fișierul camara.py de pe calculatorul tău.</p>
+</section>
+
+<!-- Predare -->
+<section class="screen" data-id="p-predare" data-act="6" data-act-nume="Predare" data-title="Ia-ți munca la Pi" hidden>
+  <p class="eyebrow">Predare</p>
+  <h2>Ia-ți munca la Pi</h2>
+  <p class="lede">Ai scris patru funcții. Acum le primește un agent. Alege unul dintre cele două drumuri: ajung în același folder.</p>
+  <div class="predare">
+    <div class="pr-drum">
+      <button class="btn" id="pr-arhiva" type="button">Descarcă arhiva mea</button>
+      <p class="small">camara-lectia-2.zip conține funcțiile tale, datele, testele și regulile pentru Pi.</p>
+      <p class="ex-fb" id="pr-fb-arhiva" role="status"></p>
+    </div>
+    <p class="pr-sau">sau</p>
+    <div class="pr-drum">
+      <button class="btn" id="pr-mesaj" type="button">Copiază mesajul pentru Pi</button>
+      <p class="small">Îl lipești în Pi, iar Pi își pregătește singur folderul.</p>
+      <p class="small" id="pr-nota-fisier" hidden>Drumul cu mesajul cere lecția deschisă de la adresa ei de pe web, nu dintr-un fișier de pe disc. Folosește arhiva sau deschide lecția de pe web.</p>
+      <p class="ex-fb" id="pr-fb-mesaj" role="status"></p>
+      <textarea id="pr-text" class="pr-text" rows="10" readonly hidden aria-label="Mesajul pentru Pi"></textarea>
+    </div>
+  </div>
+  <ul class="pr-lista" id="pr-lista" aria-label="Funcțiile tale"></ul>
+  <p class="small">O funcție neterminată pleacă sub formă de schelet, iar încercarea ta rămâne în comentarii, ca fișierul să funcționeze oricum.</p>
+</section>
+
+<section class="screen" data-id="p-pornire" data-act="6" data-act-nume="Predare" data-title="Pornește Pi în folder" hidden>
+  <h2>Pornește Pi în folderul tău</h2>
+  <p class="lede">Ai descărcat arhiva. Dezarhivează-o, deschide un terminal și copiază pe rând comenzile de mai jos, pe sistemul tău. Dacă ai folosit mesajul, Pi a făcut deja pașii aceștia, dar a pornit din folderul de deasupra: ieși din Pi, intră în folderul <code>camara-lectia-2</code> și pornește din nou <code>pi</code> acolo, ca să se încarce <code>AGENTS.md</code>.</p>
+  <p class="small">Pe Windows, dezarhivarea poate crea un folder camara-lectia-2 în interiorul altuia cu același nume. Folderul în care intri este cel care conține fișierul camara.py: comanda de mai jos îl alege singură. Dacă ai dezarhivat în altă parte decât în Descărcări, schimbă calea.</p>
+  <p class="small">Ai nevoie de Python 3.11 sau mai nou. Verifică versiunea cu <code>python3 --version</code> pe macOS sau cu <code>py --version</code> pe Windows. Dacă versiunea este mai mică, instalează un Python actual de pe python.org și repetă pasul. Comenzile de mai jos nu activează mediul: cheamă direct Python din <code>.venv</code>.</p>
+  <h3>macOS</h3>
+  <div class="ex" data-tip="copiere" data-id="p-pornire-mac-folder">
+<script type="application/json">
+{"titlu":"Intră în folder","text":"cd ~/Downloads/camara-lectia-2"}
+</script></div>
+  <div class="ex" data-tip="copiere" data-id="p-pornire-mac-mediu">
+<script type="application/json">
+{"titlu":"Creează mediul și instalează","text":"python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt"}
+</script></div>
+  <h3>Windows (PowerShell)</h3>
+  <div class="ex" data-tip="copiere" data-id="p-pornire-win-folder">
+<script type="application/json">
+{"titlu":"Intră în folder","text":"cd $HOME\\Downloads\\camara-lectia-2; if (Test-Path camara-lectia-2) { cd camara-lectia-2 }"}
+</script></div>
+  <div class="ex" data-tip="copiere" data-id="p-pornire-win-mediu">
+<script type="application/json">
+{"titlu":"Creează mediul și instalează","text":"py -m venv .venv; .venv\\Scripts\\python.exe -m pip install -r requirements.txt"}
+</script></div>
+  <h3>Apoi, pe ambele</h3>
+  <div class="ex" data-tip="copiere" data-id="p-pornire-pi">
+<script type="application/json">
+{"titlu":"Pornește Pi","text":"pi"}
+</script></div>
+  <p class="lede">Pi citește AGENTS.md din folder și lucrează cu funcțiile tale din camara.py.</p>
+  <div class="pornire-neterminate">
+    <h3>Ai funcții neterminate?</h3>
+    <p class="small">Dacă una dintre funcții a plecat ca schelet, misiunile 1, 2 și 4 nu merg până nu e gata. Copiază promptul, lipește-l în Pi, apoi citește ce a scris: tu rămâi cel care înțelege codul.</p>
+    <div class="ex" data-tip="copiere" data-id="p-pornire-neterminate">
+<script type="application/json">
+{"titlu":"Cere-i lui Pi să le termine","text":"Completează funcțiile neterminate din camara.py (cele care ridică NotImplementedError), până când testele din teste/ trec. Nu modifica testele și nu atinge funcțiile care trec deja. La final spune-mi ce ai scris în fiecare funcție, pe scurt, în română."}
+</script></div>
+  </div>
+</section>
+
+<!-- Actul 7: Pi -->
+<section class="screen" data-id="m-ghiceste" data-act="7" data-act-nume="Pi" data-title="Ghicește primul apel" hidden>
+  <p class="eyebrow">Pi · Misiunea 0</p>
+  <h2>Ce funcție va chema Pi întâi?</h2>
+  <p class="lede">Din acest ecran lucrezi în Pi, în terminal, peste funcțiile tale. Înainte să-i pui întrebarea, ghicește cum va lucra. Îl întrebi: „De ce a scăzut rezultatul în noiembrie?”. Ce apel face mai întâi?</p>
+  <div class="ex" data-tip="alegere" data-id="m-ghiceste">
+<script type="application/json">
+{"titlu":"Primul apel al lui Pi","variante":["rezultat_lunar(df, \"noiembrie\")","venit_pe_canal(df, \"noiembrie\")","rata_conversie(df, \"Reclame\", \"noiembrie\")","grafic_canale(df, \"noiembrie\")"],"corect":0,"predictie":true,"rezultat":"rezultat_lunar(df, \"noiembrie\") întoarce 6758.05, față de 10203.09 în octombrie","explicatie":"Întâi verifici că scăderea există și cât este: 3.445,04 lei între octombrie și noiembrie. Abia apoi cauți unde s-a pierdut.","feedback":{"1":"Venitul a crescut în noiembrie (109.125 lei, față de 97.779 în octombrie), deci nu explică o scădere. E un al doilea pas bun, nu primul.","2":"Ar presupune că știi deja că vinovatul este Reclame și că vinovatul este rata. Încă n-ai verificat nici măcar scăderea.","3":"Graficul arată doar venitul pe canale, iar venitul a crescut. Un grafic nu răspunde la „de ce a scăzut rezultatul”."}}
+</script></div>
+  <p class="lede dupa">Pi poate alege alt apel sau altă ordine, și e în regulă: nu există un singur drum corect. Tocmai de aceea contează comparația. După ce îi pui întrebarea (în ecranul următor), deschide din folder fișierul <code>jurnal.html</code> cu dublu click. Acolo vezi, apel cu apel, ce funcții ale tale a chemat de fapt. Compară cu ce ai ales aici.</p>
+</section>
+
+<section class="screen" data-id="m-intreaba" data-act="7" data-act-nume="Pi" data-title="Misiunea 1: întreabă" hidden>
+  <p class="eyebrow">Pi · Misiunea 1</p>
+  <h2>Întreabă</h2>
+  <p class="lede">Copiază întrebarea, lipește-o în Pi și apasă Enter.</p>
+  <div class="ex" data-tip="copiere" data-id="m-intreaba">
+<script type="application/json">
+{"titlu":"Întrebarea pentru Pi","text":"De ce a scăzut rezultatul în noiembrie față de octombrie? Folosește funcțiile din camara.py și spune-mi ce apeluri ai făcut."}
+</script></div>
+  <h3>La ce să te uiți</h3>
+  <ul>
+    <li>Folosește funcțiile tale (<code>rezultat_lunar</code>, <code>venit_pe_canal</code>, <code>rata_conversie</code>) sau își face calculele proprii?</li>
+    <li>Apar apelurile în <code>jurnal.html</code>? Ce apeluri sunt acolo și în ce ordine?</li>
+    <li>Răspunsul menționează 6.758,05 lei pentru noiembrie? Cifra aceasta o poți verifica în ecranul în care ai scris <code>rezultat_lunar</code>.</li>
+  </ul>
+  <p class="small">Dacă Pi calculează ceva cu pandas, fără să cheme o funcție de-a ta, jurnalul nu are acel apel. Asta e informația: ce nu apare acolo n-a trecut prin funcțiile tale.</p>
+</section>
+
+<section class="screen" data-id="m-saboteaza" data-act="7" data-act-nume="Pi" data-title="Misiunea 2: sabotează" hidden>
+  <p class="eyebrow">Pi · Misiunea 2</p>
+  <h2>Sabotează, apoi repară</h2>
+  <p class="lede">Ai încredere într-un răspuns doar cât ai încredere în funcțiile de sub el. Strică una dintre ele, pune o întrebare și vezi ce răspunde Pi.</p>
+  <div class="ex" data-tip="copiere" data-id="m-saboteaza-strica">
+<script type="application/json">
+{"titlu":"Pasul 1: strică funcția","text":"Schimbă rata_conversie din camara.py: când nu primește o lună, să întoarcă media ratelor săptămânale ale canalului, nu rata calculată din totaluri. Nu modifica nimic altceva. Nu rula încă testele."}
+</script></div>
+  <div class="ex" data-tip="copiere" data-id="m-saboteaza-intreaba">
+<script type="application/json">
+{"titlu":"Pasul 2: pune întrebarea","text":"Care este rata de conversie pe tot intervalul pentru canalul Reclame? Folosește funcțiile din camara.py."}
+</script></div>
+  <h3>La ce să te uiți</h3>
+  <p>Rata corectă pe tot intervalul, din totaluri (538 de comenzi la 29.520 de vizite), este <b>1,82</b>. Media celor 12 rate săptămânale ale canalului Reclame este aproape <b>1,87</b>. Diferența pare mică, dar Pi o prezintă cu aceeași siguranță ca pe cifra bună, fără niciun semn de întrebare.</p>
+  <p class="small">Pentru o singură lună nu se vede nimic: Reclame în noiembrie dă 1,80 prin ambele metode. Capcana apare doar fără lună, de aceea întrebarea cere tot intervalul.</p>
+  <p>Testul care prinde sabotajul este <code>test_rata_conversie__toate_lunile</code> din <code>teste/test_camara.py</code>: așteaptă 1,82 și primește 1,87.</p>
+  <div class="ex" data-tip="copiere" data-id="m-saboteaza-repara">
+<script type="application/json">
+{"titlu":"Pasul 3: cere repararea","text":"Rulează testele din folderul teste. Spune-mi care pică și de ce, apoi repară rata_conversie în camara.py ca toate testele să treacă. Nu modifica testele."}
+</script></div>
+  <p class="small">Un test care pică nu e o problemă, e o alarmă care a mers. Fără el, cifra greșită ar fi trecut neobservată.</p>
+</section>
+
+<section class="screen" data-id="m-deleaga" data-act="7" data-act-nume="Pi" data-title="Misiunea 3: deleagă" hidden>
+  <p class="eyebrow">Pi · Misiunea 3</p>
+  <h2>Deleagă o funcție nouă</h2>
+  <p class="lede">Funcțiile tale spun cât aduce Reclame (venit_pe_canal) și cât convertește (rata_conversie), dar niciuna nu spune cât costă o comandă. Cere-i lui Pi funcția, citește-o, apoi verific-o cu un număr calculat de tine.</p>
+  <div class="ex" data-tip="copiere" data-id="m-deleaga-functia">
+<script type="application/json">
+{"titlu":"Pasul 1: cere funcția","text":"Adaugă în camara.py funcția cost_pe_comanda(df, canal, luna): costul de marketing al canalului în luna dată, împărțit la numărul de comenzi, rotunjit la 2 zecimale. Pune @unealta și un docstring. Nu modifica funcțiile existente."}
+</script></div>
+  <p>Citește ce a scris Pi. Are docstring? Are <code>@unealta</code> deasupra? Filtrează după canal <em>și</em> lună?</p>
+  <h3>Pasul 2: calculează tu, de mână</h3>
+  <p>Deschide <code>date/camara_saptamanal.csv</code>. Pentru Reclame în noiembrie, adună coloana <code>cost_marketing</code> și coloana <code>comenzi</code> din cele patru săptămâni, apoi împarte primul total la al doilea. Dacă ai ajuns la 16.800 de lei și 286 de comenzi, rezultatul este <b>58,74 lei</b> pe comandă.</p>
+  <div class="ex" data-tip="copiere" data-id="m-deleaga-testul">
+<script type="application/json">
+{"titlu":"Pasul 3: cere un test cu valoarea ta","text":"Adaugă în teste/test_student.py un test pentru cost_pe_comanda: pentru canalul Reclame în noiembrie, valoarea așteptată este ___. Rulează testele și spune-mi rezultatul."}
+</script></div>
+  <p><b>Înainte să trimiți:</b> după ce lipești textul în terminal, înlocuiește <code>___</code> cu valoarea pe care ai calculat-o tu, apoi apasă Enter. Textul se poate edita în terminal înainte de Enter.</p>
+  <p class="small">Valoarea așteptată o pui tu, nu Pi. Dacă ar lua-o din propria funcție, testul ar confirma orice greșeală a funcției.</p>
+</section>
+
+<section class="screen" data-id="m-construieste" data-act="7" data-act-nume="Pi" data-title="Misiunea 4: construiește" hidden>
+  <p class="eyebrow">Pi · Misiunea 4</p>
+  <h2>Construiește un mic dashboard</h2>
+  <p class="lede">Graficele din pagină erau făcute de mână. Acum Pi face unul interactiv, cu plotly, iar tu îl judeci după lista din capitolul 6.</p>
+  <div class="ex" data-tip="copiere" data-id="m-construieste-cere">
+<script type="application/json">
+{"titlu":"Cere dashboardul","text":"Fă un dashboard plotly cu trei grafice, folosind funcțiile din camara.py: (1) venitul pe canale în noiembrie, (2) rezultatul lunar septembrie, octombrie, noiembrie, (3) rata de conversie pe canale în noiembrie. Fiecare grafic are titlul-concluzie și axe cu unități, iar barele pornesc de la zero. Salvează-l în grafice/dashboard.html cu include_plotlyjs=True."}
+</script></div>
+  <p>Deschide <code>grafice/dashboard.html</code> din folder, cu dublu click. Apoi bifează ce e adevărat (lista scurtă din <b>Lista de verificare din capitolul 6</b>).</p>
+  <ul class="lista-verif" aria-label="Lista de verificare din capitolul 6">
+    <li><label><input type="checkbox"> Pot spune mesajul fiecărui grafic într-o propoziție.</label></li>
+    <li><label><input type="checkbox"> Titlul este acea propoziție, nu numele variabilelor.</label></li>
+    <li><label><input type="checkbox"> Forma corespunde întrebării (comparație, evoluție).</label></li>
+    <li><label><input type="checkbox"> Axele au etichete și unități.</label></li>
+    <li><label><input type="checkbox"> Barele pornesc de la zero.</label></li>
+    <li><label><input type="checkbox"> Aceeași categorie are aceeași culoare în toate graficele.</label></li>
+    <li><label><input type="checkbox"> Nu există două axe verticale cu scale diferite.</label></li>
+    <li><label><input type="checkbox"> Am șters tot ce puteam șterge fără să pierd informație.</label></li>
+  </ul>
+  <p class="small">Ce nu bifezi, îi ceri lui Pi să corecteze, cu o singură frază. Bifele de aici sunt doar pentru tine: pagina nu le verifică.</p>
+</section>
+
+<!-- Actul 8: Încheiere -->
+<section class="screen" data-id="i-retine" data-act="8" data-act-nume="Încheiere" data-title="Ce iei cu tine" hidden>
+  <p class="eyebrow">Încheiere</p>
+  <h2>Ce iei cu tine</h2>
+  <p class="lede">Un agent este la fel de bun ca <b>funcțiile și descrierile</b> pe care i le dai. Funcțiile mici, cu nume clare și docstring-uri scrise de tine, i-au spus lui Pi ce poate face. Testele ți-au spus ție dacă mai poți avea încredere în el.</p>
+  <ul>
+    <li>Un răspuns sigur pe el nu e un răspuns corect. Jurnalul și testele te lasă să verifici.</li>
+    <li>Cifra care contează o calculezi tu, o dată, și o pui într-un test.</li>
+    <li>Graficul se judecă după listă, nu după cât de bine arată.</li>
+  </ul>
+  <p>Mai departe, în suportul de curs: <b>Capitolul 8, Python pentru analiza datelor: de la bazele limbajului la pandas și grafice</b>, pentru tot ce ai atins azi, și <b>Capitolul 9, De la analiză la decizie: experimente, cauzalitate și un proiect aplicat</b>, pentru pasul de la un număr la o decizie.</p>
+  <p class="lede dupa">Cămara de la Dunăre rămâne cu o întrebare: de ce costă Reclame mai mult decât aduce? Tu ai acum uneltele s-o urmărești.</p>
+</section>
+
+</main>
+
+<footer class="nav">
+  <button class="btn ghost" id="bInapoi" type="button">← <span>Înapoi</span></button>
+  <div class="count" id="numar" aria-live="polite"></div>
+  <button class="btn" id="bInainte" type="button"><span>Înainte</span> →</button>
+</footer>
+</div>
+
+<aside id="sertar" hidden aria-label="Note pentru profesor">
+  <div class="row" style="justify-content:space-between"><h3>Note pentru profesor</h3><button class="tbtn" type="button" id="sertar-inchide">Închide</button></div>
+  <div id="note-continut">
+    <div class="nota" data-act="0" data-minute="5" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> studenții își amintesc cifrele Cămării (553 la 796 de comenzi, rezultat 18.088 la 6.758 lei) și fac prima predicție, fără cod.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Citește tu scena de deschidere, apoi lasă 30 de secunde pentru predicție.</li><li>Cere un vot cu mâna înainte de a apăsa răspunsul.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>De ce ne încredem într-o cifră pe care a calculat-o Excel, dar ne mirăm de una calculată de cod?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Datele sunt fictive. Lecția 1 a fost parcursă, sau măcar recapitulată.</li></ul>
+    </div>
+    <div class="nota" data-act="1" data-minute="8" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> variabila, tipul valorii, lista și dicționarul, ca locuri unde stau cifrele.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Nu explica sintaxa înainte de gest: studenții trag, apoi citesc codul.</li><li>Python se încarcă în fundal din acest act; dacă cineva are conexiune slabă, mergeți mai departe și revenim la exerciții.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>Ce diferență vezi între 1 și „1”?</li><li>Când ai alege o listă și când un dicționar?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Nu se presupune nicio experiență de programare.</li></ul>
+    </div>
+    <div class="nota" data-act="2" data-minute="10" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> decizia (if) și repetiția (for): cele două mișcări din care se compune orice calcul pe rânduri.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>La predicția cu if, cere răspunsul înainte să apese cineva.</li><li>Pe ecranul cu for, urmăriți împreună variabilele pas cu pas.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>Ce se întâmplă cu un if al cărui răspuns este „nu”?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Indentarea este cea mai frecventă greșeală; spune-o din timp.</li></ul>
+    </div>
+    <div class="nota" data-act="3" data-minute="15" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> tabelul pandas: coloană, celulă, selecția rândurilor, coloană nouă, apoi rezultatul unei luni calculat din cod (18.088; 10.203,09; 6.758,05).</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Acesta este primul act în care codul rulează de-adevăratelea: dă timp.</li><li>La ecranul cu constructorul, cere fiecărui student cifra lunii alese înainte de a rula.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>Ce rânduri rămân după filtrul pe canal?</li><li>De ce rezultatul lunii scade, deși venitul crește?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Costurile fixe (10.000 lei pe lună) sunt o ipoteză a lecției.</li></ul>
+    </div>
+    <div class="nota" data-act="4" data-minute="17" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> trei funcții scrise de student (rezultat_lunar, venit_pe_canal, rata_conversie), verificate de teste, cu docstring-uri care îi vor spune lui Pi ce face fiecare.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Este cel mai lung act: lasă indiciile să apară pe rând, nu le da tu.</li><li>La rata_conversie, un test pică dacă studentul face media ratelor săptămânale în loc de rata din totaluri: folosește momentul pentru a explica de ce.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>Ce îi trebuie unui coleg ca să folosească funcția fără s-o citească?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Un student blocat la o funcție poate merge mai departe: ecranul de predare primește un schelet și încercarea lui rămâne în comentarii.</li></ul>
+    </div>
+    <div class="nota" data-act="5" data-minute="12" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> graficul potrivit întrebării și axa care nu minte, încheiate cu a patra funcție, grafic_canale.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Axa tăiată: lasă studenții să spună singuri „de câte ori mai mare pare Căutare”.</li><li>Fă legătura cu graficul din Lecția 1.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>Când este acceptabil ca o axă să nu pornească de la zero?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Graficele din pagină sunt matplotlib; plotly apare doar la Pi.</li></ul>
+    </div>
+    <div class="nota" data-act="6" data-minute="5" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> studentul pleacă din pagină cu funcțiile lui, fie ca arhivă, fie ca mesaj pentru Pi.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Arată ambele butoane și lasă alegerea lor. Arhiva este drumul sigur; mesajul cere lecția deschisă de pe adresa ei de web.</li><li>Verifică, pe ecranul cu pornirea, că toți au intrat în folderul care conține camara.py.</li><li>Un student cu funcții neterminate nu rămâne blocat: pe ecranul cu pornirea are promptul „Ai funcții neterminate?”, prin care Pi le completează până trec testele. Mesajul de predare îi cere lui Pi să nu repare nimic la pornire, ca studentul să vadă rezultatul sincer al testelor.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>Ce ar merge prost dacă Pi ar primi funcții generice, nu ale lui?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Studenții au Python 3.11 sau mai nou și Pi instalat (Pi cere Node 22.19 sau mai nou).</li><li>Pagina rulează un Python mai nou decât cel pe care îl pot avea studenții local (minimum 3.11), deci un cod care a trecut în pagină poate, foarte rar, să pice local. Testele din folder spun asta la pornire.</li></ul>
+    </div>
+    <div class="nota" data-act="7" data-minute="15" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> funcția ca unealtă, descrierea ca interfață: patru misiuni cu Pi în terminal.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Cere predicția (apelul întâi) înainte ca cineva să deschidă Pi, apoi comparația cu jurnal.html.</li><li>Dacă timpul nu ajunge, taie misiunea 4: misiunile 1 și 2 sunt miezul.</li><li><b>Scenariu de rezervă, dacă Pi nu merge la un student:</b> lucrați în perechi, la calculatorul cu Pi funcțional, studentul fără Pi dictând și verificând. Dacă Pi nu merge deloc, faceți misiunile în demonstrație la proiector, iar clasa prezice rezultatul înainte de fiecare pas.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>A chemat Pi funcțiile voastre sau și-a făcut calculele proprii? De unde știți?</li><li>Ce a prins sabotajul: testul sau ochii voștri?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Pi poate alege altfel decât răspunsul „corect” din pagină: asta e informația, nu o greșeală a studentului.</li><li>Răspunsurile lui Pi diferă de la un model la altul; cifrele din pagină (6.758,05; 1,82; 1,87; 58,74) vin din date.</li></ul>
+    </div>
+    <div class="nota" data-act="8" data-minute="3" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> o idee de luat acasă și trimiterea la capitolele 8 și 9.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Cere fiecărui student o propoziție: ce nu mai ia de bun dintr-un răspuns de agent.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>Ce funcție mică ai scrie acum pentru afacerea ta?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Lecția nu face din studenți programatori: îi face utilizatori informați de agenți.</li></ul>
+    </div>
+  </div>
+</aside>
+
+<div id="peste" hidden role="dialog" aria-label="Cuprins">
+  <div class="row" style="justify-content:space-between"><h2 style="font-size:1.8rem">Cuprins</h2><button class="btn ghost" type="button" id="peste-inchide">Închide</button></div>
+  <div id="cuprins"></div>
+  <div><p class="label" style="margin-bottom:.4rem">Taste</p>
+    <div class="keys">
+      <span><kbd>→</kbd> ecranul următor</span><span><kbd>←</kbd> ecranul anterior</span>
+      <span><kbd>Home</kbd><kbd>End</kbd> primul și ultimul ecran</span><span><kbd>O</kbd> cuprins</span>
+      <span><kbd>N</kbd> note pentru profesor</span><span><kbd>Esc</kbd> închide</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

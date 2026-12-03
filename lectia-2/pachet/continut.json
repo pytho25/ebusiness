@@ -1,0 +1,10 @@
+[
+  "AGENTS.md",
+  "CITESTE.md",
+  "_lectie.py",
+  "camara_sablon.py",
+  "date/camara_saptamanal.csv",
+  "requirements.txt",
+  "teste/__init__.py",
+  "teste/test_camara.py"
+]
