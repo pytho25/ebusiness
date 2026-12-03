@@ -1091,3 +1091,25 @@ def test_docstring_gol_nu_se_accepta(page, site):
     expect(ex.locator(".ex-fb")).to_contain_text("docstring")
     assert rezolvat(page, ex.get_attribute("data-id")) is None
     assert page.evaluate("window.lectia2.stare.ia('functii')") is None
+
+
+def test_editare_in_timpul_rularii_nu_marcheaza_textul_nou_ca_trecut(page, pagina_python):
+    deschide_python(page, pagina_python)
+    ex = page.locator("[data-id='t-functie']")
+    ex.get_by_role("button", name="Pornește Python").click()
+    asteapta_python(page)
+    # rezultatul testelor soseste tarziu, ca studentul sa apuce sa editeze
+    page.evaluate(
+        "const o = window.py.testeaza.bind(window.py);"
+        "window.py.testeaza = async (...a) => { const r = await o(...a);"
+        " await new Promise((x) => setTimeout(x, 1500)); return r; };"
+    )
+    editor = ex.locator("textarea")
+    editor.fill(corp_solutie("rezultat_lunar"))
+    ex.get_by_role("button", name="Rulează testele").click()
+    editor.fill("return 1 +")
+    editor.blur()
+    expect(ex.locator(".ex-test.ok")).to_have_count(3, timeout=TIMP_PYTHON)
+    salvat = page.evaluate("window.lectia2.stare.ia('functii').rezultat_lunar")
+    assert salvat["corp"] == "return 1 +"
+    assert salvat["trecut"] is False

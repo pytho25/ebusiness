@@ -824,6 +824,8 @@ function monteazaFunctie(corp, config, ctx) {
   const rand = zonaRulare(
     ctx.python,
     async () => {
+      // corpul care se testeaza; daca studentul il schimba cat ruleaza, rezultatul nu mai e al textului din editor
+      const corpRulat = editor.value;
       let sablon;
       try {
         sablon = await aduSablon();
@@ -832,7 +834,7 @@ function monteazaFunctie(corp, config, ctx) {
         return;
       }
       const fiecare = citeste();
-      const functii = { ...fiecare, [nume]: { ...fiecare[nume], corp: editor.value, trecut: true } };
+      const functii = { ...fiecare, [nume]: { ...fiecare[nume], corp: corpRulat, trecut: true } };
       const r = await ctx.python.testeaza(compuneCamara(sablon, functii, { doarTrecute: true }), nume);
       teste.textContent = "";
       for (const t of r.teste) {
@@ -843,7 +845,7 @@ function monteazaFunctie(corp, config, ctx) {
       const picat = r.teste.find((t) => !t.trecut);
       mesaj.textContent = picat ? picat.mesaj : "";
       mesaj.hidden = !picat;
-      salveaza(r.ok);
+      salveaza(r.ok && editor.value === corpRulat);
       arata(null);
       if (r.ok) {
         corect();
