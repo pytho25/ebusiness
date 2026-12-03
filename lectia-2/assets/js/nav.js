@@ -238,8 +238,8 @@ export function initNav(stare, python) {
   document.getElementById("tMeniu").addEventListener("click", () => meniu(document.getElementById("meniu").hidden));
   document.getElementById("bReset").addEventListener("click", () => {
     stare.sterge();
-    meniu(false);
-    mergiLa(ids[0], { focus: false });
+    // reincarcare: editoarele montate si insemnele „Rezolvat” nu raman
+    location.reload();
   });
   document.addEventListener("keydown", laTasta);
 

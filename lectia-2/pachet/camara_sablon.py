@@ -1,4 +1,4 @@
-"""Camera de vânzări: funcțiile pe care le scrii în Lecția 2."""
+"""Cămara de la Dunăre: funcțiile pe care le scrii în Lecția 2."""
 
 import matplotlib.pyplot as plt
 import pandas as pd

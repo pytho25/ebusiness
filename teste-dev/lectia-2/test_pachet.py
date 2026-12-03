@@ -13,36 +13,45 @@ ZIP = RADACINA / "lectia-2" / "pachet.zip"
 SCRIPT = RADACINA / "scripts" / "impacheteaza.py"
 
 
-def impacheteaza():
-    subprocess.run([sys.executable, str(SCRIPT)], check=True, capture_output=True)
-    return ZIP.read_bytes()
+def _modul_impacheteaza():
+    spec = importlib.util.spec_from_file_location("impacheteaza_dev", SCRIPT)
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    return modul
 
 
-def test_arhiva_contine_exact_pachetul():
-    impacheteaza()
+def impacheteaza(tmp_path):
+    """Construieste arhiva in tmp_path, fara sa scrie nimic sub lectia-2/."""
+    return _modul_impacheteaza().scrie_zip(tmp_path / "pachet.zip")
+
+
+def test_arhiva_contine_exact_pachetul(tmp_path):
+    arhiva = impacheteaza(tmp_path)
     asteptat = sorted(
         p.relative_to(PACHET).as_posix()
         for p in PACHET.rglob("*")
         if p.is_file() and "__pycache__" not in p.parts and ".pytest_cache" not in p.parts
         and p.suffix != ".pyc" and p.name != ".DS_Store" and p.name != "continut.json"
     )
-    with zipfile.ZipFile(ZIP) as z:
+    with zipfile.ZipFile(arhiva) as z:
         nume = z.namelist()
     assert nume == asteptat
     assert "AGENTS.md" in nume and "requirements.txt" in nume
 
 
-def test_continut_json_listeaza_fisierele_pachetului_fara_sine():
-    impacheteaza()
-    lista = json.loads((PACHET / "continut.json").read_text(encoding="utf-8"))
-    with zipfile.ZipFile(ZIP) as z:
+def test_continut_json_listeaza_fisierele_pachetului_fara_sine(tmp_path):
+    arhiva = impacheteaza(tmp_path)
+    lista = json.loads(_modul_impacheteaza().text_continut())
+    with zipfile.ZipFile(arhiva) as z:
         assert lista == z.namelist()
     assert "continut.json" not in lista
     assert "camara_sablon.py" in lista and "date/camara_saptamanal.csv" in lista
 
 
-def test_arhiva_este_reproductibila():
-    assert impacheteaza() == impacheteaza()
+def test_arhiva_este_reproductibila(tmp_path):
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    assert impacheteaza(tmp_path / "a").read_bytes() == impacheteaza(tmp_path / "b").read_bytes()
 
 
 def test_agents_md_are_regulile():
@@ -68,29 +77,25 @@ def test_fara_liniuta_de_dialog_si_fara_adrese_externe():
 
 
 def test_pachetul_merge_cap_coada(tmp_path):
-    impacheteaza()
-    with zipfile.ZipFile(ZIP) as z:
-        z.extractall(tmp_path)
+    arhiva = impacheteaza(tmp_path)
+    lucru = tmp_path / "student"
+    with zipfile.ZipFile(arhiva) as z:
+        z.extractall(lucru)
+    tmp_path = lucru
     (tmp_path / "camara.py").write_text(compune(SOLUTII), encoding="utf-8")
     r = subprocess.run(
         [sys.executable, "-m", "pytest", "teste", "-q", "-p", "no:cacheprovider"],
         cwd=tmp_path, capture_output=True, text=True,
     )
     assert r.returncode == 0, r.stdout + r.stderr
-    assert (tmp_path / "jurnal.jsonl").exists()
+    # testele nu scriu in jurnal: jurnal.html arata doar ce a chemat Pi
+    assert not (tmp_path / "jurnal.jsonl").exists()
 
 
 # ---------- Publicare ----------
 
 LECTIA = RADACINA / "lectia-2"
 LIMITA_MB = 80
-
-
-def _modul_impacheteaza():
-    spec = importlib.util.spec_from_file_location("impacheteaza_dev", SCRIPT)
-    modul = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modul)
-    return modul
 
 
 def test_pachet_zip_este_la_zi(tmp_path):
@@ -106,6 +111,7 @@ def test_pachet_zip_este_la_zi(tmp_path):
         for a, b in zip(i1, i2):
             assert a.date_time == b.date_time, a.filename
             assert a.external_attr == b.external_attr, a.filename
+            assert a.compress_type == b.compress_type, a.filename
             assert z1.read(a) == z2.read(b), f"{a.filename} din pachet.zip este depasit: ruleaza scripts/impacheteaza.py"
     assert (PACHET / "continut.json").read_text(encoding="utf-8") == modul.text_continut(), (
         "lectia-2/pachet/continut.json este depasit: ruleaza scripts/impacheteaza.py"
@@ -149,7 +155,7 @@ def test_dimensiunea_folderului_este_raportata(raport_publicare):
 def test_publicare_md_nu_intra_in_arhiva_si_are_continutul_cerut():
     text = (LECTIA / "PUBLICARE.md").read_text(encoding="utf-8")
     for cerut in ("scripts/impacheteaza.py", "AddType application/wasm .wasm", "AddType text/javascript .mjs",
-                  "curl -I", "public-main", ".cpanel.yml", "120 de secunde", "node --test", "pytest"):
+                  "curl -I", "public-main", ".cpanel.yml", "300 de secunde", "Accept-Encoding", "DEFLATE application/wasm", "node --test", "pytest"):
         assert cerut in text, cerut
     assert "\u2014" not in text and "\u2013" not in text
     with zipfile.ZipFile(ZIP) as z:
@@ -171,3 +177,17 @@ def test_ecranul_pornire_nu_cere_activarea_mediului():
     assert ".venv/bin/python -m pytest teste -q" in agents
     assert ".venv\\Scripts\\python.exe -m pytest teste -q" in agents
     assert "activa" not in agents.lower()
+
+
+def test_limita_de_incarcare_este_300_de_secunde():
+    js = (LECTIA / "assets" / "js" / "python.js").read_text(encoding="utf-8")
+    assert "timpIncarcareMs = 300000" in js
+    for fisier in [LECTIA / "PUBLICARE.md", LECTIA / "index.html", LECTIA / "assets" / "js" / "python.js"]:
+        assert "120 de secunde" not in fisier.read_text(encoding="utf-8"), fisier
+
+
+def test_pasul_de_windows_intra_in_folderul_interior():
+    html = (LECTIA / "index.html").read_text(encoding="utf-8")
+    ecran = html[html.index('data-id="p-pornire"'):html.index('data-id="m-ghiceste"')]
+    assert "cd $HOME\\\\Downloads\\\\camara-lectia-2; if (Test-Path camara-lectia-2) { cd camara-lectia-2 }" in ecran
+    assert "camara.py" in ecran

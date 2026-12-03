@@ -40,6 +40,8 @@ test("functiile neterminate sunt numite in mesaj", () => {
   assert.match(m, /rata_conversie/);
   assert.match(m, /grafic_canale/);
   assert.match(m, /neterminat/);
+  assert.match(m, /Nu le completa acum/);
+  assert.match(m, /Dacă îți cer mai târziu să le completezi, fă-o/);
   const fara = compuneMesaj({ urlPachet: U, camaraPy: CAMARA, neterminate: [] });
   assert.doesNotMatch(fara, /neterminat/);
 });

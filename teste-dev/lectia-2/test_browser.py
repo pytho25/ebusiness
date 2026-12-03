@@ -110,8 +110,11 @@ def test_stergerea_progresului_goleste_starea(page, site):
     page.click("#bInainte")
     page.evaluate("window.lectia2.stare.pune('rezolvate', {a: true})")
     assert page.evaluate("JSON.parse(localStorage.getItem('lectia2.v1')).rezolvate.a") is True
+    page.evaluate("window.__marcaj = 1")
     page.click("#tMeniu")
-    page.click("#bReset")
+    with page.expect_navigation():
+        page.click("#bReset")
+    assert page.evaluate("window.__marcaj") is None  # pagina s-a reincarcat
     assert ecran_vizibil(page) == [ECRANE_1[0]]
     salvat = page.evaluate("JSON.parse(localStorage.getItem('lectia2.v1'))")
     assert salvat == {"ecran": ECRANE_1[0]}
@@ -1313,8 +1316,36 @@ def test_butonul_din_meniu_apare_de_la_actul_4(page, site, tmp_path):
 def test_ecranul_pornire_are_pasii_de_copiat(page, site):
     _porneste_cu_functii(page, site, "p-pornire", _toate_trecute())
     ecran = page.locator("main .screen[data-id='p-pornire']")
-    assert ecran.locator(".ex[data-tip='copiere']").count() == 5
+    assert ecran.locator(".ex[data-tip='copiere']").count() == 6
     assert ecran.get_attribute("data-act") == "6"
+    win = json.loads(ecran.locator(".ex[data-id='p-pornire-win-folder'] script").text_content())
+    assert win["text"] == "cd $HOME\\Downloads\\camara-lectia-2; if (Test-Path camara-lectia-2) { cd camara-lectia-2 }"
+    # linia de la sfarsit se vede de la inceput, fara sa bifezi pasii altui sistem de operare
+    assert ecran.locator(".dupa").count() == 0
+    assert ecran.locator("p.lede", has_text="Pi citește AGENTS.md").is_visible()
+
+
+def test_ecranul_pornire_spune_cum_reporneste_pi_in_folderul_corect(page, site):
+    _porneste_cu_functii(page, site, "p-pornire", _toate_trecute())
+    text = page.locator("main .screen[data-id='p-pornire']").inner_text()
+    assert "ieși din Pi" in text and "pornește din nou" in text
+
+
+def test_ecranul_pornire_are_blocul_pentru_functii_neterminate(page, site):
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    ecran = _la_ecran(page, site, "p-pornire")
+    bloc = ecran.locator(".pornire-neterminate")
+    assert bloc.is_visible()
+    assert "Ai funcții neterminate?" in bloc.inner_text()
+    ex = bloc.locator(".ex[data-tip='copiere']")
+    cfg = json.loads(ex.locator("script[type='application/json']").text_content())
+    ex.locator(".ex-copiaza").click()
+    expect(ex.locator(".ex-fb")).to_contain_text("Copiat")
+    text = page.evaluate("navigator.clipboard.readText()")
+    assert text == cfg["text"]
+    assert "camara.py" in text and "teste/" in text
+    assert "nu modifica testele" in text.lower()
+    assert "trec deja" in text
 
 
 # ---------- Lectia 2: misiunile cu Pi, incheierea si notele ----------

@@ -385,8 +385,8 @@
 
 <section class="screen" data-id="p-pornire" data-act="6" data-act-nume="Predare" data-title="Pornește Pi în folder" hidden>
   <h2>Pornește Pi în folderul tău</h2>
-  <p class="lede">Ai descărcat arhiva. Dezarhivează-o, deschide un terminal și copiază pe rând comenzile de mai jos, pe sistemul tău. Dacă ai folosit mesajul, Pi a făcut deja pașii aceștia și poți trece la <code>pi</code>.</p>
-  <p class="small">Dezarhivarea poate crea un folder camara-lectia-2 în interiorul altuia cu același nume. Folderul cu fișierul camara.py este cel în care intri. Dacă ai dezarhivat în altă parte decât în Descărcări, schimbă calea.</p>
+  <p class="lede">Ai descărcat arhiva. Dezarhivează-o, deschide un terminal și copiază pe rând comenzile de mai jos, pe sistemul tău. Dacă ai folosit mesajul, Pi a făcut deja pașii aceștia, dar a pornit din folderul de deasupra: ieși din Pi, intră în folderul <code>camara-lectia-2</code> și pornește din nou <code>pi</code> acolo, ca să se încarce <code>AGENTS.md</code>.</p>
+  <p class="small">Pe Windows, dezarhivarea poate crea un folder camara-lectia-2 în interiorul altuia cu același nume. Folderul în care intri este cel care conține fișierul camara.py: comanda de mai jos îl alege singură. Dacă ai dezarhivat în altă parte decât în Descărcări, schimbă calea.</p>
   <p class="small">Ai nevoie de Python 3.11 sau mai nou. Verifică versiunea cu <code>python3 --version</code> pe macOS sau cu <code>py --version</code> pe Windows. Dacă versiunea este mai mică, instalează un Python actual de pe python.org și repetă pasul. Comenzile de mai jos nu activează mediul: cheamă direct Python din <code>.venv</code>.</p>
   <h3>macOS</h3>
   <div class="ex" data-tip="copiere" data-id="p-pornire-mac-folder">
@@ -400,7 +400,7 @@
   <h3>Windows (PowerShell)</h3>
   <div class="ex" data-tip="copiere" data-id="p-pornire-win-folder">
 <script type="application/json">
-{"titlu":"Intră în folder","text":"cd $HOME\\Downloads\\camara-lectia-2"}
+{"titlu":"Intră în folder","text":"cd $HOME\\Downloads\\camara-lectia-2; if (Test-Path camara-lectia-2) { cd camara-lectia-2 }"}
 </script></div>
   <div class="ex" data-tip="copiere" data-id="p-pornire-win-mediu">
 <script type="application/json">
@@ -411,7 +411,15 @@
 <script type="application/json">
 {"titlu":"Pornește Pi","text":"pi"}
 </script></div>
-  <p class="lede dupa">Pi citește AGENTS.md din folder și lucrează cu funcțiile tale din camara.py.</p>
+  <p class="lede">Pi citește AGENTS.md din folder și lucrează cu funcțiile tale din camara.py.</p>
+  <div class="pornire-neterminate">
+    <h3>Ai funcții neterminate?</h3>
+    <p class="small">Dacă una dintre funcții a plecat ca schelet, misiunile 1, 2 și 4 nu merg până nu e gata. Copiază promptul, lipește-l în Pi, apoi citește ce a scris: tu rămâi cel care înțelege codul.</p>
+    <div class="ex" data-tip="copiere" data-id="p-pornire-neterminate">
+<script type="application/json">
+{"titlu":"Cere-i lui Pi să le termine","text":"Completează funcțiile neterminate din camara.py (cele care ridică NotImplementedError), până când testele din teste/ trec. Nu modifica testele și nu atinge funcțiile care trec deja. La final spune-mi ce ai scris în fiecare funcție, pe scurt, în română."}
+</script></div>
+  </div>
 </section>
 
 <!-- Actul 7: Pi -->
@@ -597,11 +605,11 @@
       <p class="nota-plan small"></p>
       <p><b>Scop:</b> studentul pleacă din pagină cu funcțiile lui, fie ca arhivă, fie ca mesaj pentru Pi.</p>
       <h4>Cum conduci</h4>
-      <ul><li>Arată ambele butoane și lasă alegerea lor. Arhiva este drumul sigur; mesajul cere lecția deschisă de pe adresa ei de web.</li><li>Verifică, pe ecranul cu pornirea, că toți au intrat în folderul care conține camara.py.</li></ul>
+      <ul><li>Arată ambele butoane și lasă alegerea lor. Arhiva este drumul sigur; mesajul cere lecția deschisă de pe adresa ei de web.</li><li>Verifică, pe ecranul cu pornirea, că toți au intrat în folderul care conține camara.py.</li><li>Un student cu funcții neterminate nu rămâne blocat: pe ecranul cu pornirea are promptul „Ai funcții neterminate?”, prin care Pi le completează până trec testele. Mesajul de predare îi cere lui Pi să nu repare nimic la pornire, ca studentul să vadă rezultatul sincer al testelor.</li></ul>
       <h4>Întrebări pentru discuție</h4>
       <ul><li>Ce ar merge prost dacă Pi ar primi funcții generice, nu ale lui?</li></ul>
       <h4>Ipoteze și limite</h4>
-      <ul><li>Studenții au Python 3.11 sau mai nou și Pi instalat (Pi cere Node 22.19 sau mai nou).</li></ul>
+      <ul><li>Studenții au Python 3.11 sau mai nou și Pi instalat (Pi cere Node 22.19 sau mai nou).</li><li>Pagina rulează un Python mai nou decât cel pe care îl pot avea studenții local (minimum 3.11), deci un cod care a trecut în pagină poate, foarte rar, să pice local. Testele din folder spun asta la pornire.</li></ul>
     </div>
     <div class="nota" data-act="7" data-minute="15" hidden>
       <p class="nota-plan small"></p>

@@ -10,7 +10,7 @@ const MESAJ_OPRIT = "Python s-a oprit pe neașteptate. Rulează din nou.";
 const MESAJ_INCARCARE = "Python nu s-a putut încărca. Încearcă din nou.";
 const MESAJ_INCARCARE_LUNGA = "Încărcarea Python a durat prea mult și a fost oprită. Încearcă din nou.";
 
-export function creeazaPython({ radacina = "assets/python/", timpMs = 10000, timpIncarcareMs = 120000 } = {}) {
+export function creeazaPython({ radacina = "assets/python/", timpMs = 10000, timpIncarcareMs = 300000 } = {}) {
   const distributie = new URL(radacina, document.baseURI).href;
   const lectie = new URL("../../", distributie).href;
 

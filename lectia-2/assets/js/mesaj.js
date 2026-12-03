@@ -24,7 +24,7 @@ export function compuneMesaj({ urlPachet, camaraPy, neterminate = [] }) {
   ];
   if (neterminate.length > 0) {
     linii.push(
-      `Funcțiile ${neterminate.join(", ")} sunt neterminate: în camara.py au rămas ca schelet, iar încercarea mea este în comentarii. Nu le completa.`,
+      `Funcțiile ${neterminate.join(", ")} sunt neterminate: în camara.py au rămas ca schelet, iar încercarea mea este în comentarii. Nu le completa acum, la pornire: vreau să văd rezultatul sincer al testelor. Dacă îți cer mai târziu să le completezi, fă-o.`,
       "",
     );
   }

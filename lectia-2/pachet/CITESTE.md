@@ -15,4 +15,4 @@ Ai nevoie de Python 3.11 sau mai nou și de Pi (agentul de cod din terminal).
    - Windows: `.venv\Scripts\python.exe -m pytest teste -q`
 6. Pornește Pi din acest folder: scrie `pi` în terminal. Pi citește `AGENTS.md` și lucrează după regulile de acolo.
 
-Graficele se salvează în `grafice/`. Jurnalul apelurilor este în `jurnal.jsonl`.
+Graficele se salvează în `grafice/`. Jurnalul apelurilor este în `jurnal.jsonl`, iar `jurnal.html` îl arată ca pagină (deschide-l cu dublu click).

@@ -44,7 +44,7 @@ Presupunere de confirmat: publicarea se face prin Git Version Control din cPanel
 
 ## 4. Varianta B: încărcare manuală
 
-Urcă conținutul folderului `lectia-2/` (inclusiv `assets/`, `pachet/`, `date/`, `pachet.zip` și `index.html`) în folderul rădăcină al subdomeniului, prin File Manager sau SFTP. Fișierele `PUBLICARE.md` și `assets/js/package.json` pot rămâne sau lipsi, nu sunt folosite de pagină.
+Urcă conținutul folderului `lectia-2/` (inclusiv `assets/`, `pachet/`, `date/`, `pachet.zip` și `index.html`), fără folderele `__pycache__` în folderul rădăcină al subdomeniului, prin File Manager sau SFTP. Fișierele `PUBLICARE.md` și `assets/js/package.json` pot rămâne sau lipsi, nu sunt folosite de pagină.
 
 ## 5. Configurarea serverului
 
@@ -62,11 +62,24 @@ AddType application/wasm .wasm
 AddType text/javascript .mjs
 ```
 
+Pyodide are cam 30 MB, deci serverul trebuie să comprime `.wasm` și `.mjs`. Verifică:
+
+```bash
+curl -I -H "Accept-Encoding: gzip, br" https://<adresa-lectiei>/assets/python/pyodide.asm.wasm
+curl -I -H "Accept-Encoding: gzip, br" https://<adresa-lectiei>/assets/python/pyodide.mjs
+```
+
+Răspunsul trebuie să aibă `Content-Encoding: gzip` (sau `br`). Dacă lipsește, adaugă în `.htaccess`:
+
+```apache
+AddOutputFilterByType DEFLATE application/wasm text/javascript
+```
+
 ## 6. Observații pentru curs
 
 - Lecția se deschide de la o adresă `http://` sau `https://`, nu direct de pe disc (`file:`). Pe `file:` Python nu pornește, iar arhiva și mesajul pentru Pi nu se pot construi.
 - Drumul cu mesajul pentru Pi pune în mesaj adresa publică a lui `pachet.zip`, deci lecția trebuie publicată la o adresă pe care studenții o pot deschide din terminal (ei descarcă arhiva de acolo).
-- Prima încărcare a lui Python poate dura mult pe conexiuni lente: limita de încărcare este de 120 de secunde. Dacă se depășește, pagina arată un buton de reîncercare, iar reîncercarea refolosește fișierele deja descărcate din cache.
+- Prima încărcare a lui Python poate dura mult pe conexiuni lente: limita de încărcare este de 300 de secunde (5 minute), pentru că o clasă întreagă poate descărca în același timp cei cam 30 MB de Pyodide de pe o găzduire partajată, iar un fișier tăiat la limită nu intră în cache. Dacă se depășește, pagina arată un buton de reîncercare, iar reîncercarea refolosește fișierele deja descărcate din cache.
 
 ## 7. Lista de probă dinainte de curs
 

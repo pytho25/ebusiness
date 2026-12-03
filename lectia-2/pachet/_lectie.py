@@ -30,8 +30,16 @@ def _scurt(valoare, limita):
     return text
 
 
+_rulez_teste = False
+
+
+def _in_teste():
+    """Adevărat cât rulează testele (pytest sau ruleaza_teste): jurnalul arată doar apelurile lui Pi."""
+    return _rulez_teste or "PYTEST_CURRENT_TEST" in os.environ
+
+
 def _scrie_jurnal(linie):
-    if sys.platform == "emscripten":
+    if sys.platform == "emscripten" or _in_teste():
         return
     try:
         with open(FISIER_JURNAL, "a", encoding="utf-8") as f:
@@ -148,6 +156,16 @@ def ruleaza_teste(functie, modul="teste.test_camara"):
     teste.sort(key=lambda p: p[1].__code__.co_firstlineno)
 
     rezultate = []
+    global _rulez_teste
+    _rulez_teste = True
+    try:
+        _ruleaza_lista(teste, rezultate)
+    finally:
+        _rulez_teste = False
+    return rezultate
+
+
+def _ruleaza_lista(teste, rezultate):
     for nume, test in teste:
         descriere = (test.__doc__ or "").strip().splitlines()[0] if (test.__doc__ or "").strip() else ""
         trecut, mesaj = True, ""
@@ -160,4 +178,3 @@ def ruleaza_teste(functie, modul="teste.test_camara"):
         rezultate.append(
             {"nume": nume, "descriere": descriere, "trecut": trecut, "mesaj": mesaj}
         )
-    return rezultate
