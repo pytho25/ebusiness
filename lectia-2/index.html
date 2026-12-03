@@ -413,6 +413,112 @@
   <p class="lede dupa">Pi citește AGENTS.md din folder și lucrează cu funcțiile tale din camara.py.</p>
 </section>
 
+<!-- Actul 7: Pi -->
+<section class="screen" data-id="m-ghiceste" data-act="7" data-act-nume="Pi" data-title="Ghicește primul apel" hidden>
+  <p class="eyebrow">Pi · Misiunea 0</p>
+  <h2>Ce funcție va chema Pi întâi?</h2>
+  <p class="lede">Din acest ecran lucrezi în Pi, în terminal, peste funcțiile tale. Înainte să-i pui întrebarea, ghicește cum va lucra. Îl întrebi: „De ce a scăzut rezultatul în noiembrie?”. Ce apel face mai întâi?</p>
+  <div class="ex" data-tip="alegere" data-id="m-ghiceste">
+<script type="application/json">
+{"titlu":"Primul apel al lui Pi","variante":["rezultat_lunar(df, \"noiembrie\")","venit_pe_canal(df, \"noiembrie\")","rata_conversie(df, \"Reclame\", \"noiembrie\")","grafic_canale(df, \"noiembrie\")"],"corect":0,"predictie":true,"rezultat":"rezultat_lunar(df, \"noiembrie\") întoarce 6758.05, față de 10203.09 în octombrie","explicatie":"Întâi verifici că scăderea există și cât este: 3.445,04 lei între octombrie și noiembrie. Abia apoi cauți unde s-a pierdut.","feedback":{"1":"Venitul a crescut în noiembrie (109.125 lei, față de 97.779 în octombrie), deci nu explică o scădere. E un al doilea pas bun, nu primul.","2":"Ar presupune că știi deja că vinovatul este Reclame și că vinovatul este rata. Încă n-ai verificat nici măcar scăderea.","3":"Graficul arată doar venitul pe canale, iar venitul a crescut. Un grafic nu răspunde la „de ce a scăzut rezultatul”."}}
+</script></div>
+  <p class="lede dupa">Pi poate alege alt apel sau altă ordine, și e în regulă: nu există un singur drum corect. Tocmai de aceea contează comparația. După ce îi pui întrebarea (în ecranul următor), deschide din folder fișierul <code>jurnal.html</code> cu dublu click. Acolo vezi, apel cu apel, ce funcții ale tale a chemat de fapt. Compară cu ce ai ales aici.</p>
+</section>
+
+<section class="screen" data-id="m-intreaba" data-act="7" data-act-nume="Pi" data-title="Misiunea 1: întreabă" hidden>
+  <p class="eyebrow">Pi · Misiunea 1</p>
+  <h2>Întreabă</h2>
+  <p class="lede">Copiază întrebarea, lipește-o în Pi și apasă Enter.</p>
+  <div class="ex" data-tip="copiere" data-id="m-intreaba">
+<script type="application/json">
+{"titlu":"Întrebarea pentru Pi","text":"De ce a scăzut rezultatul în noiembrie față de octombrie? Folosește funcțiile din camara.py și spune-mi ce apeluri ai făcut."}
+</script></div>
+  <h3>La ce să te uiți</h3>
+  <ul>
+    <li>Folosește funcțiile tale (<code>rezultat_lunar</code>, <code>venit_pe_canal</code>, <code>rata_conversie</code>) sau își face calculele proprii?</li>
+    <li>Apar apelurile în <code>jurnal.html</code>? Ce apeluri sunt acolo și în ce ordine?</li>
+    <li>Răspunsul menționează 6.758,05 lei pentru noiembrie? Cifra aceasta o poți verifica în ecranul în care ai scris <code>rezultat_lunar</code>.</li>
+  </ul>
+  <p class="small">Dacă Pi calculează ceva cu pandas, fără să cheme o funcție de-a ta, jurnalul nu are acel apel. Asta e informația: ce nu apare acolo n-a trecut prin funcțiile tale.</p>
+</section>
+
+<section class="screen" data-id="m-saboteaza" data-act="7" data-act-nume="Pi" data-title="Misiunea 2: sabotează" hidden>
+  <p class="eyebrow">Pi · Misiunea 2</p>
+  <h2>Sabotează, apoi repară</h2>
+  <p class="lede">Ai încredere într-un răspuns doar cât ai încredere în funcțiile de sub el. Strică una dintre ele, pune o întrebare și vezi ce răspunde Pi.</p>
+  <div class="ex" data-tip="copiere" data-id="m-saboteaza-strica">
+<script type="application/json">
+{"titlu":"Pasul 1: strică funcția","text":"Schimbă rata_conversie din camara.py: când nu primește o lună, să întoarcă media ratelor săptămânale ale canalului, nu rata calculată din totaluri. Nu modifica nimic altceva."}
+</script></div>
+  <div class="ex" data-tip="copiere" data-id="m-saboteaza-intreaba">
+<script type="application/json">
+{"titlu":"Pasul 2: pune întrebarea","text":"Care este rata de conversie pe tot intervalul pentru canalul Reclame? Folosește funcțiile din camara.py."}
+</script></div>
+  <h3>La ce să te uiți</h3>
+  <p>Rata corectă pe tot intervalul, din totaluri (538 de comenzi la 29.520 de vizite), este <b>1,82</b>. Media celor 12 rate săptămânale ale canalului Reclame este aproape <b>1,87</b>. Diferența pare mică, dar Pi o prezintă cu aceeași siguranță ca pe cifra bună, fără niciun semn de întrebare.</p>
+  <p class="small">Pentru o singură lună nu se vede nimic: Reclame în noiembrie dă 1,80 prin ambele metode. Capcana apare doar fără lună, de aceea întrebarea cere tot intervalul.</p>
+  <p>Testul care prinde sabotajul este <code>test_rata_conversie__toate_lunile</code> din <code>teste/test_camara.py</code>: așteaptă 1,82 și primește 1,87.</p>
+  <div class="ex" data-tip="copiere" data-id="m-saboteaza-repara">
+<script type="application/json">
+{"titlu":"Pasul 3: cere repararea","text":"Rulează testele din folderul teste. Spune-mi care pică și de ce, apoi repară rata_conversie în camara.py ca toate testele să treacă. Nu modifica testele."}
+</script></div>
+  <p class="small">Un test care pică nu e o problemă, e o alarmă care a mers. Fără el, cifra greșită ar fi trecut neobservată.</p>
+</section>
+
+<section class="screen" data-id="m-deleaga" data-act="7" data-act-nume="Pi" data-title="Misiunea 3: deleagă" hidden>
+  <p class="eyebrow">Pi · Misiunea 3</p>
+  <h2>Deleagă o funcție nouă</h2>
+  <p class="lede">Răspunsul de la prima misiune cere un număr pe care nu-l ai: cât costă în marketing o comandă dintr-un canal. Cere-i lui Pi funcția, citește-o, apoi verific-o cu un număr calculat de tine.</p>
+  <div class="ex" data-tip="copiere" data-id="m-deleaga-functia">
+<script type="application/json">
+{"titlu":"Pasul 1: cere funcția","text":"Adaugă în camara.py funcția cost_pe_comanda(df, canal, luna): costul de marketing al canalului în luna dată, împărțit la numărul de comenzi, rotunjit la 2 zecimale. Pune @unealta și un docstring. Nu modifica funcțiile existente."}
+</script></div>
+  <p>Citește ce a scris Pi. Are docstring? Are <code>@unealta</code> deasupra? Filtrează după canal <em>și</em> lună?</p>
+  <h3>Pasul 2: calculează tu, de mână</h3>
+  <p>Deschide <code>date/camara_saptamanal.csv</code>. Pentru Reclame în noiembrie, adună coloana <code>cost_marketing</code> și coloana <code>comenzi</code> din cele patru săptămâni, apoi împarte primul total la al doilea. Dacă ai ajuns la 16.800 de lei și 286 de comenzi, rezultatul este <b>58,74 lei</b> pe comandă.</p>
+  <div class="ex" data-tip="copiere" data-id="m-deleaga-testul">
+<script type="application/json">
+{"titlu":"Pasul 3: cere un test cu valoarea ta","text":"Adaugă în teste/test_student.py un test pentru cost_pe_comanda: pentru canalul Reclame în noiembrie, valoarea așteptată este ___ (pune în locul liniilor valoarea calculată de mine). Rulează testele și spune-mi rezultatul."}
+</script></div>
+  <p class="small">Valoarea așteptată o pui tu, nu Pi. Dacă ar lua-o din propria funcție, testul ar confirma orice greșeală a funcției.</p>
+</section>
+
+<section class="screen" data-id="m-construieste" data-act="7" data-act-nume="Pi" data-title="Misiunea 4: construiește" hidden>
+  <p class="eyebrow">Pi · Misiunea 4</p>
+  <h2>Construiește un mic dashboard</h2>
+  <p class="lede">Graficele din pagină erau făcute de mână. Acum Pi face unul interactiv, cu plotly, iar tu îl judeci după lista din capitolul 6.</p>
+  <div class="ex" data-tip="copiere" data-id="m-construieste-cere">
+<script type="application/json">
+{"titlu":"Cere dashboardul","text":"Fă un dashboard plotly cu trei grafice, folosind funcțiile din camara.py: (1) venitul pe canale în noiembrie, (2) rezultatul lunar septembrie, octombrie, noiembrie, (3) rata de conversie pe canale în noiembrie. Fiecare grafic are titlul-concluzie și axe cu unități, iar barele pornesc de la zero. Salvează-l în grafice/dashboard.html cu include_plotlyjs=True."}
+</script></div>
+  <p>Deschide <code>grafice/dashboard.html</code> din folder, cu dublu click. Apoi bifează ce e adevărat (lista scurtă din <b>Lista de verificare din capitolul 6</b>).</p>
+  <ul class="lista-verif" aria-label="Lista de verificare din capitolul 6">
+    <li><label><input type="checkbox"> Pot spune mesajul fiecărui grafic într-o propoziție.</label></li>
+    <li><label><input type="checkbox"> Titlul este acea propoziție, nu numele variabilelor.</label></li>
+    <li><label><input type="checkbox"> Forma corespunde întrebării (comparație, evoluție).</label></li>
+    <li><label><input type="checkbox"> Axele au etichete și unități.</label></li>
+    <li><label><input type="checkbox"> Barele pornesc de la zero.</label></li>
+    <li><label><input type="checkbox"> Aceeași categorie are aceeași culoare în toate graficele.</label></li>
+    <li><label><input type="checkbox"> Nu există două axe verticale cu scale diferite.</label></li>
+    <li><label><input type="checkbox"> Am șters tot ce puteam șterge fără să pierd informație.</label></li>
+  </ul>
+  <p class="small">Ce nu bifezi, îi ceri lui Pi să corecteze, cu o singură frază. Bifele de aici sunt doar pentru tine: pagina nu le verifică.</p>
+</section>
+
+<!-- Actul 8: Încheiere -->
+<section class="screen" data-id="i-retine" data-act="8" data-act-nume="Încheiere" data-title="Ce iei cu tine" hidden>
+  <p class="eyebrow">Încheiere</p>
+  <h2>Ce iei cu tine</h2>
+  <p class="lede">Un agent este la fel de bun ca <b>funcțiile și descrierile</b> pe care i le dai. Funcțiile mici, cu nume clare și docstring-uri scrise de tine, i-au spus lui Pi ce poate face. Testele ți-au spus ție dacă mai poți avea încredere în el.</p>
+  <ul>
+    <li>Un răspuns sigur pe el nu e un răspuns corect. Jurnalul și testele te lasă să verifici.</li>
+    <li>Cifra care contează o calculezi tu, o dată, și o pui într-un test.</li>
+    <li>Graficul se judecă după listă, nu după cât de bine arată.</li>
+  </ul>
+  <p>Mai departe, în suportul de curs: <b>Capitolul 8, Python pentru analiza datelor: de la bazele limbajului la pandas și grafice</b>, pentru tot ce ai atins azi, și <b>Capitolul 9, De la analiză la decizie: experimente, cauzalitate și un proiect aplicat</b>, pentru pasul de la un număr la o decizie.</p>
+  <p class="lede dupa">Cămara de la Dunăre rămâne cu o întrebare: de ce costă Reclame mai mult decât aduce? Tu ai acum uneltele s-o urmărești.</p>
+</section>
+
 </main>
 
 <footer class="nav">
@@ -424,8 +530,98 @@
 
 <aside id="sertar" hidden aria-label="Note pentru profesor">
   <div class="row" style="justify-content:space-between"><h3>Note pentru profesor</h3><button class="tbtn" type="button" id="sertar-inchide">Închide</button></div>
-  <!-- conținutul notelor vine în Task 11 -->
-  <div id="note-continut"></div>
+  <div id="note-continut">
+    <div class="nota" data-act="0" data-minute="5" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> studenții își amintesc cifrele Cămării (553 la 796 de comenzi, rezultat 18.088 la 6.758 lei) și fac prima predicție, fără cod.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Citește tu scena de deschidere, apoi lasă 30 de secunde pentru predicție.</li><li>Cere un vot cu mâna înainte de a apăsa răspunsul.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>De ce ne încredem într-o cifră pe care a calculat-o Excel, dar ne mirăm de una calculată de cod?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Datele sunt fictive. Lecția 1 a fost parcursă, sau măcar recapitulată.</li></ul>
+    </div>
+    <div class="nota" data-act="1" data-minute="8" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> variabila, tipul valorii, lista și dicționarul, ca locuri unde stau cifrele.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Nu explica sintaxa înainte de gest: studenții trag, apoi citesc codul.</li><li>Python se încarcă în fundal din acest act; dacă cineva are conexiune slabă, mergeți mai departe și revenim la exerciții.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>Ce diferență vezi între 1 și „1”?</li><li>Când ai alege o listă și când un dicționar?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Nu se presupune nicio experiență de programare.</li></ul>
+    </div>
+    <div class="nota" data-act="2" data-minute="10" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> decizia (if) și repetiția (for): cele două mișcări din care se compune orice calcul pe rânduri.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>La predicția cu if, cere răspunsul înainte să apese cineva.</li><li>Pe ecranul cu for, urmăriți împreună variabilele pas cu pas.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>Ce se întâmplă cu un if al cărui răspuns este „nu”?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Indentarea este cea mai frecventă greșeală; spune-o din timp.</li></ul>
+    </div>
+    <div class="nota" data-act="3" data-minute="15" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> tabelul pandas: coloană, celulă, selecția rândurilor, coloană nouă, apoi rezultatul unei luni calculat din cod (18.088; 10.203,09; 6.758,05).</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Acesta este primul act în care codul rulează de-adevăratelea: dă timp.</li><li>La ecranul cu constructorul, cere fiecărui student cifra lunii alese înainte de a rula.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>Ce rânduri rămân după filtrul pe canal?</li><li>De ce rezultatul lunii scade, deși venitul crește?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Costurile fixe (10.000 lei pe lună) sunt o ipoteză a lecției.</li></ul>
+    </div>
+    <div class="nota" data-act="4" data-minute="17" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> trei funcții scrise de student (rezultat_lunar, venit_pe_canal, rata_conversie), verificate de teste, cu docstring-uri care îi vor spune lui Pi ce face fiecare.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Este cel mai lung act: lasă indiciile să apară pe rând, nu le da tu.</li><li>La rata_conversie, un test pică dacă studentul face media ratelor săptămânale în loc de rata din totaluri: folosește momentul pentru a explica de ce.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>Ce îi trebuie unui coleg ca să folosească funcția fără s-o citească?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Un student blocat la o funcție poate merge mai departe: ecranul de predare primește un schelet și încercarea lui rămâne în comentarii.</li></ul>
+    </div>
+    <div class="nota" data-act="5" data-minute="12" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> graficul potrivit întrebării și axa care nu minte, încheiate cu a patra funcție, grafic_canale.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Axa tăiată: lasă studenții să spună singuri „de câte ori mai mare pare Căutare”.</li><li>Fă legătura cu graficul din Lecția 1.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>Când este acceptabil ca o axă să nu pornească de la zero?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Graficele din pagină sunt matplotlib; plotly apare doar la Pi.</li></ul>
+    </div>
+    <div class="nota" data-act="6" data-minute="5" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> studentul pleacă din pagină cu funcțiile lui, fie ca arhivă, fie ca mesaj pentru Pi.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Arată ambele butoane și lasă alegerea lor. Arhiva este drumul sigur; mesajul cere lecția deschisă de pe adresa ei de web.</li><li>Verifică, pe ecranul cu pornirea, că toți au intrat în folderul care conține camara.py.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>Ce ar merge prost dacă Pi ar primi funcții generice, nu ale lui?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Studenții au Python 3.11 sau mai nou și Pi instalat (Pi cere Node 22.19 sau mai nou).</li></ul>
+    </div>
+    <div class="nota" data-act="7" data-minute="15" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> funcția ca unealtă, descrierea ca interfață: patru misiuni cu Pi în terminal.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Cere predicția (apelul întâi) înainte ca cineva să deschidă Pi, apoi comparația cu jurnal.html.</li><li>Dacă timpul nu ajunge, taie misiunea 4: misiunile 1 și 2 sunt miezul.</li><li><b>Scenariu de rezervă, dacă Pi nu merge la un student:</b> lucrați în perechi, la calculatorul cu Pi funcțional, studentul fără Pi dictând și verificând. Dacă Pi nu merge deloc, faceți misiunile în demonstrație la proiector, iar clasa prezice rezultatul înainte de fiecare pas.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>A chemat Pi funcțiile voastre sau și-a făcut calculele proprii? De unde știți?</li><li>Ce a prins sabotajul: testul sau ochii voștri?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Pi poate alege altfel decât răspunsul „corect” din pagină: asta e informația, nu o greșeală a studentului.</li><li>Răspunsurile lui Pi diferă de la un model la altul; cifrele din pagină (6.758,05; 1,82; 1,87; 58,74) vin din date.</li></ul>
+    </div>
+    <div class="nota" data-act="8" data-minute="3" hidden>
+      <p class="nota-plan small"></p>
+      <p><b>Scop:</b> o idee de luat acasă și trimiterea la capitolele 8 și 9.</p>
+      <h4>Cum conduci</h4>
+      <ul><li>Cere fiecărui student o propoziție: ce nu mai ia de bun dintr-un răspuns de agent.</li></ul>
+      <h4>Întrebări pentru discuție</h4>
+      <ul><li>Ce funcție mică ai scrie acum pentru afacerea ta?</li></ul>
+      <h4>Ipoteze și limite</h4>
+      <ul><li>Lecția nu face din studenți programatori: îi face utilizatori informați de agenți.</li></ul>
+    </div>
+  </div>
 </aside>
 
 <div id="peste" hidden role="dialog" aria-label="Cuprins">

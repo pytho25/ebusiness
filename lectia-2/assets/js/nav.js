@@ -17,6 +17,16 @@ export function cerePython(acte, indice) {
   return primul >= 0 && indice >= primul;
 }
 
+// Minutele planificate pana la finalul actului dat, inclusiv el. note: [{act, minute}] in ordinea actelor.
+export function minutePanaLa(note, act) {
+  let suma = 0;
+  for (const n of note) {
+    suma += n.minute;
+    if (n.act === act) return suma;
+  }
+  return suma;
+}
+
 let ctx = null;
 
 function escapeaza(text) {
@@ -88,10 +98,25 @@ function deseneaza() {
   document.querySelectorAll("#cuprins button").forEach((b) => {
     b.classList.toggle("cur", b.dataset.id === curent);
   });
+  deseneazaNote(ecrane[i].dataset.act ?? "0");
   document.getElementById("numar").textContent = `${i + 1} / ${ids.length}`;
   document.getElementById("bInapoi").disabled = i === 0;
   document.getElementById("bInainte").disabled = i === ids.length - 1;
   document.title = `${ecrane[i].dataset.title || "Lecția 2"} · Lecția 2`;
+}
+
+// Notele profesorului: se vede doar nota actului curent, cu minutele din plan.
+function deseneazaNote(act) {
+  const note = [...document.querySelectorAll("#note-continut .nota")];
+  const plan = note.map((n) => ({ act: n.dataset.act, minute: Number(n.dataset.minute) || 0 }));
+  const total = plan.reduce((a, n) => a + n.minute, 0);
+  note.forEach((n) => {
+    n.hidden = n.dataset.act !== act;
+    const ceas = n.querySelector(".nota-plan");
+    if (ceas && !n.hidden) {
+      ceas.textContent = `${n.dataset.minute} min pentru acest act · plan până la final: ${minutePanaLa(plan, act)} min din ${total}`;
+    }
+  });
 }
 
 export function mergiLa(id, { focus = true } = {}) {

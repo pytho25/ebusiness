@@ -1264,3 +1264,128 @@ def test_ecranul_pornire_are_pasii_de_copiat(page, site):
     ecran = page.locator("main .screen[data-id='p-pornire']")
     assert ecran.locator(".ex[data-tip='copiere']").count() == 5
     assert ecran.get_attribute("data-act") == "6"
+
+
+# ---------- Lectia 2: misiunile cu Pi, incheierea si notele ----------
+
+ECRANE_PREDARE = ["p-predare", "p-pornire"]
+ECRANE_PI = ["m-ghiceste", "m-intreaba", "m-saboteaza", "m-deleaga", "m-construieste"]
+ECRANE_TOATE = ECRANE + ECRANE_PREDARE + ECRANE_PI + ["i-retine"]
+
+
+def test_toate_ecranele_exista_in_ordinea_din_plan(page, site):
+    page.goto(site)
+    acte = page.evaluate(
+        "[...document.querySelectorAll('main .screen')].map(s => [s.dataset.id, s.dataset.act, s.dataset.actNume])"
+    )
+    assert [a[0] for a in acte] == ECRANE_TOATE
+    ultimele = {a[0]: (a[1], a[2]) for a in acte[len(ECRANE):]}
+    for id_ in ECRANE_PREDARE:
+        assert ultimele[id_] == ("6", "Predare")
+    for id_ in ECRANE_PI:
+        assert ultimele[id_] == ("7", "Pi")
+    assert ultimele["i-retine"] == ("8", "Încheiere")
+
+
+def _la_ecran(page, site, id_):
+    page.goto(site)
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    page.keyboard.press("o")
+    page.click(f"#cuprins button[data-id='{id_}']")
+    assert ecran_vizibil(page) == [id_]
+    return page.locator(f"main .screen[data-id='{id_}']")
+
+
+def test_textele_de_copiat_ajung_in_clipboard(page, site):
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    de_copiat = {}
+    for id_ in ["m-intreaba", "m-saboteaza", "m-deleaga", "m-construieste"]:
+        ecran = _la_ecran(page, site, id_)
+        exercitii = ecran.locator(".ex[data-tip='copiere']")
+        assert exercitii.count() >= 1, id_
+        for k in range(exercitii.count()):
+            ex = exercitii.nth(k)
+            cfg = json.loads(ex.locator("script[type='application/json']").text_content())
+            ex.locator(".ex-copiaza").click()
+            expect(ex.locator(".ex-fb")).to_contain_text("Copiat")
+            text = page.evaluate("navigator.clipboard.readText()")
+            assert text == cfg["text"]
+            de_copiat.setdefault(id_, []).append(text)
+    assert "noiembrie" in de_copiat["m-intreaba"][0]
+    assert any("media ratelor săptămânale" in t and "rata_conversie" in t for t in de_copiat["m-saboteaza"])
+    assert any("teste" in t for t in de_copiat["m-saboteaza"][2:])
+    assert any("cost_pe_comanda(df, canal, luna)" in t for t in de_copiat["m-deleaga"])
+    assert any("58.74" in t for t in de_copiat["m-deleaga"]) is False
+    assert any("grafice/dashboard.html" in t and "plotly" in t for t in de_copiat["m-construieste"])
+
+
+def test_cifrele_din_misiuni_vin_din_date(page, site):
+    sabotaj = _la_ecran(page, site, "m-saboteaza").inner_text()
+    assert "1,82" in sabotaj and "1,87" in sabotaj
+    assert "test_rata_conversie__toate_lunile" in sabotaj
+    deleaga = _la_ecran(page, site, "m-deleaga").inner_text()
+    assert "58,74" in deleaga and "16.800" in deleaga and "286" in deleaga
+    assert "59,44" not in deleaga and "17.000" not in deleaga
+
+
+def test_ghiceste_apelul_cu_feedback_pentru_fiecare_varianta_gresita(page, site):
+    ecran = _la_ecran(page, site, "m-ghiceste")
+    cfg = json.loads(ecran.locator("script[type='application/json']").first.text_content())
+    assert "rezultat_lunar" in cfg["variante"][cfg["corect"]]
+    gresite = [i for i in range(len(cfg["variante"])) if i != cfg["corect"]]
+    assert sorted(int(k) for k in cfg["feedback"]) == gresite
+    for i in gresite:
+        ecran.locator(f".opt[data-i='{i}']").click()
+        expect(ecran.locator(".ex-fb")).to_contain_text(cfg["feedback"][str(i)])
+    ecran.locator(f".opt[data-i='{cfg['corect']}']").click()
+    expect(ecran.locator(".ex")).to_have_class(re.compile(r"\brezolvat\b"))
+    text = ecran.inner_text()
+    assert "jurnal.html" in text
+    assert "alt apel" in text or "altfel" in text
+
+
+def test_lista_de_verificare_se_bifeaza(page, site):
+    ecran = _la_ecran(page, site, "m-construieste")
+    bife = ecran.locator(".lista-verif input[type='checkbox']")
+    assert bife.count() >= 6
+    bife.first.check()
+    assert bife.first.is_checked()
+
+
+def test_ecranul_final_trimite_la_capitolele_8_si_9(page, site):
+    text = _la_ecran(page, site, "i-retine").inner_text()
+    assert "Capitolul 8" in text and "Capitolul 9" in text
+    assert "funcțiile" in text and "descrierile" in text
+
+
+def test_notele_profesorului_se_deschid(page, site):
+    ecran = _la_ecran(page, site, "m-saboteaza")
+    assert page.locator("#sertar").is_hidden()
+    page.keyboard.press("n")
+    sertar = page.locator("#sertar")
+    expect(sertar).to_be_visible()
+    for titlu in ["Cum conduci", "Întrebări pentru discuție", "Ipoteze și limite"]:
+        expect(sertar.locator(".nota:visible h4", has_text=titlu)).to_be_visible()
+    vizibile = sertar.locator(".nota:visible")
+    assert vizibile.count() == 1 and vizibile.first.get_attribute("data-act") == "7"
+    text = vizibile.first.inner_text()
+    assert "perechi" in text and "proiector" in text
+    # nota urmeaza ecranul curent
+    page.keyboard.press("n")
+    expect(sertar).to_be_hidden()
+    page.keyboard.press("o")
+    page.click("#cuprins button[data-id='a3-coloana']")
+    page.click("#tNote")
+    assert sertar.locator(".nota:visible").first.get_attribute("data-act") == "3"
+    assert ecran.is_hidden()
+
+
+def test_duratele_din_note_insumeaza_90(page, site):
+    page.goto(site)
+    minute = page.evaluate(
+        "[...document.querySelectorAll('#note-continut .nota')].map(n => [n.dataset.act, Number(n.dataset.minute)])"
+    )
+    assert [m[0] for m in minute] == [str(i) for i in range(9)]
+    assert [m[1] for m in minute] == [5, 8, 10, 15, 17, 12, 5, 15, 3]
+    assert sum(m[1] for m in minute) == 90
