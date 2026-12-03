@@ -8,8 +8,10 @@ import { spawnSync } from "node:child_process";
 import { creeazaZip } from "../../../lectia-2/assets/js/zip.js";
 
 const RADACINA = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const PYTHON = join(RADACINA, ".venv-dev", "bin", "python");
-const FARA_PYTHON = !existsSync(PYTHON) && "lipseste .venv-dev";
+// LECTIA2_PYTHON_DEV: doar pentru a proba ramura "lipseste Python" (de exemplu o cale care nu exista)
+const PYTHON = process.env.LECTIA2_PYTHON_DEV || join(RADACINA, ".venv-dev", "bin", "python");
+// Daca lipseste, testele care au nevoie de Python sunt SARITE cu motiv vizibil in raportul node (# SKIP), nu trec in tacere.
+const FARA_PYTHON = existsSync(PYTHON) ? false : `sarit: lipseste ${PYTHON} (creeaza .venv-dev)`;
 
 const CITESTE = `
 import sys, zipfile, json

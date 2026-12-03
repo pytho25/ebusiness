@@ -1210,6 +1210,38 @@ def test_mesajul_copiat_contine_functiile_studentului(page, site):
     assert page.locator("#pr-text").is_hidden()
 
 
+def test_mesajul_este_gata_la_click_si_se_copiaza_fara_retea(page, site):
+    """Mesajul se construieste la afisarea slide-ului: click-ul cheama writeText cu un sir gata (Safari cere gestul)."""
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    _porneste_cu_functii(page, site, "p-predare", _toate_trecute())
+    expect(page.locator("#pr-mesaj")).to_have_attribute("data-gata", "da")
+    page.route("**/pachet/**", lambda route: route.abort())
+    page.evaluate(
+        """() => {
+            const original = navigator.clipboard.writeText.bind(navigator.clipboard);
+            window.__scrieri = [];
+            navigator.clipboard.writeText = (t) => { window.__scrieri.push(typeof t === 'string' ? t.length : -1); return original(t); };
+            document.getElementById('pr-mesaj').addEventListener('click', () => { window.__dupaClick = window.__scrieri.length; });
+        }"""
+    )
+    page.locator("#pr-mesaj").click()
+    # scrierea s-a facut in acelasi apel sincron cu click-ul, nu dupa vreun await
+    assert page.evaluate("window.__dupaClick") == 1
+    expect(page.locator("#pr-fb-mesaj")).to_contain_text("Copiat")
+    assert site + "pachet.zip" in page.evaluate("navigator.clipboard.readText()")
+
+
+def test_arhiva_aduce_sablonul_o_singura_data(page, site):
+    _porneste_cu_functii(page, site, "p-predare", _toate_trecute())
+    expect(page.locator("#pr-mesaj")).to_have_attribute("data-gata", "da")
+    cereri = []
+    page.on("request", lambda r: cereri.append(r.url) if r.url.endswith("camara_sablon.py") else None)
+    with page.expect_download():
+        page.locator("#pr-arhiva").click()
+    expect(page.locator("#pr-fb-arhiva")).to_contain_text("descărcată")
+    assert len(cereri) == 1, cereri
+
+
 def test_mesajul_fara_clipboard_apare_intr_o_zona_selectabila(page, site):
     _porneste_cu_functii(page, site, "p-predare", _toate_trecute())
     page.evaluate("Object.defineProperty(navigator, 'clipboard', {value: undefined, configurable: true})")

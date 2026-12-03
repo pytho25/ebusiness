@@ -11,5 +11,5 @@ Coloanele CSV: `saptamana`, `luna`, `canal`, `vizite`, `comenzi`, `venit`, `marj
 - Pune `@unealta` și un docstring pe orice funcție nouă.
 - Nu modifica `_lectie.py`, `teste/test_camara.py` și `date/`.
 - Pune testele noi în `teste/test_student.py`.
-- Rulează testele cu `python -m pytest teste -q`, din `.venv`.
+- Rulează testele cu Python din `.venv`, fără să-l activezi: pe macOS `.venv/bin/python -m pytest teste -q`, pe Windows `.venv\Scripts\python.exe -m pytest teste -q`.
 - Răspunde în română.

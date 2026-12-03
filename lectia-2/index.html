@@ -387,6 +387,7 @@
   <h2>Pornește Pi în folderul tău</h2>
   <p class="lede">Ai descărcat arhiva. Dezarhivează-o, deschide un terminal și copiază pe rând comenzile de mai jos, pe sistemul tău. Dacă ai folosit mesajul, Pi a făcut deja pașii aceștia și poți trece la <code>pi</code>.</p>
   <p class="small">Dezarhivarea poate crea un folder camara-lectia-2 în interiorul altuia cu același nume. Folderul cu fișierul camara.py este cel în care intri. Dacă ai dezarhivat în altă parte decât în Descărcări, schimbă calea.</p>
+  <p class="small">Ai nevoie de Python 3.11 sau mai nou. Verifică versiunea cu <code>python3 --version</code> pe macOS sau cu <code>py --version</code> pe Windows. Comenzile de mai jos nu activează mediul: cheamă direct Python din <code>.venv</code>.</p>
   <h3>macOS</h3>
   <div class="ex" data-tip="copiere" data-id="p-pornire-mac-folder">
 <script type="application/json">
@@ -394,7 +395,7 @@
 </script></div>
   <div class="ex" data-tip="copiere" data-id="p-pornire-mac-mediu">
 <script type="application/json">
-{"titlu":"Creează mediul și instalează","text":"python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt"}
+{"titlu":"Creează mediul și instalează","text":"python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt"}
 </script></div>
   <h3>Windows (PowerShell)</h3>
   <div class="ex" data-tip="copiere" data-id="p-pornire-win-folder">
@@ -403,7 +404,7 @@
 </script></div>
   <div class="ex" data-tip="copiere" data-id="p-pornire-win-mediu">
 <script type="application/json">
-{"titlu":"Creează mediul și instalează","text":"py -m venv .venv; .venv\\Scripts\\Activate.ps1; pip install -r requirements.txt"}
+{"titlu":"Creează mediul și instalează","text":"py -m venv .venv; .venv\\Scripts\\python.exe -m pip install -r requirements.txt"}
 </script></div>
   <h3>Apoi, pe ambele</h3>
   <div class="ex" data-tip="copiere" data-id="p-pornire-pi">

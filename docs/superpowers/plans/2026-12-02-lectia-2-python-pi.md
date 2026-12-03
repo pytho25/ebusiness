@@ -766,7 +766,7 @@ git commit -m "Add handoff slide: student archive and message for Pi"
 | `m-ghiceste` | `alegere`, predicție | „Îl întrebi pe Pi de ce a scăzut rezultatul în noiembrie. Ce funcție cheamă întâi?” Apoi: deschide `jurnal.html` din folder și compară. |
 | `m-intreaba` | `copiere` | Misiunea 1. Text de copiat: întrebarea despre noiembrie. La ce să te uiți: folosește funcțiile tale? Apar în jurnal? |
 | `m-saboteaza` | `copiere` | Misiunea 2. Text de copiat: cere lui Pi să schimbe `rata_conversie` ca să întoarcă media ratelor săptămânale, apoi aceeași întrebare. Apoi text pentru reparare. |
-| `m-deleaga` | `copiere` | Misiunea 3. Cere funcția `cost_pe_comanda(df, canal, luna)`. Studentul calculează de mână valoarea pentru Reclame în noiembrie (17000 / 286 = 59.44 lei) și cere un test cu ea. |
+| `m-deleaga` | `copiere` | Misiunea 3. Cere funcția `cost_pe_comanda(df, canal, luna)`. Studentul calculează de mână valoarea pentru Reclame în noiembrie (16800 / 286 = 58.74 lei) și cere un test cu ea. |
 | `m-construieste` | `copiere` | Misiunea 4. Cere un dashboard plotly din trei grafice, salvat în `grafice/dashboard.html`. Lista de verificare din capitolul 6, de bifat. |
 | `i-retine` | fără | „Ce iei cu tine”: agentul este la fel de bun ca funcțiile și descrierile pe care i le dai. Trimitere la capitolele 8 și 9. |
 
@@ -774,7 +774,7 @@ git commit -m "Add handoff slide: student archive and message for Pi"
 
 - [ ] **Step 1: Verifică cifra din misiunea 3**
 
-Run: `.venv-dev/bin/python -c "import pandas as pd; d=pd.read_csv('lectia-2/date/camara_saptamanal.csv'); x=d[(d.canal=='Reclame')&(d.luna=='noiembrie')]; print(round(x.cost_marketing.sum()/x.comenzi.sum(),2))"`. Expected: `59.44`. Dacă diferă, folosește valoarea afișată.
+Run: `.venv-dev/bin/python -c "import pandas as pd; d=pd.read_csv('lectia-2/date/camara_saptamanal.csv'); x=d[(d.canal=='Reclame')&(d.luna=='noiembrie')]; print(round(x.cost_marketing.sum()/x.comenzi.sum(),2))"`. Expected: `58.74`. Dacă diferă, folosește valoarea afișată.
 
 - [ ] **Step 2: Scrie proba**
 

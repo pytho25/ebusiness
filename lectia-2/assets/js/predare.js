@@ -40,7 +40,11 @@ async function aduSablon() {
 }
 
 export async function construiesteArhiva(functii) {
-  const [fisiere, sablon] = await Promise.all([aduPachetul(), aduSablon()]);
+  const fisiere = await aduPachetul();
+  // sablonul este printre fisierele deja aduse (continut.json il listeaza): nu se mai cere inca o data
+  const octetiSablon = fisiere.find((f) => f.nume === "camara_sablon.py")?.octeti;
+  if (!octetiSablon) throw new Error("camara_sablon.py lipseste din pachet");
+  const sablon = decodor.decode(octetiSablon);
   const intrari = fisiere
     .filter((f) => !NU_INTRA.has(f.nume))
     .map((f) => ({ nume: `${FOLDER}/${f.nume}`, continut: f.octeti }));
@@ -133,33 +137,79 @@ export function initPredare({ stare }) {
 
   if (bArhiva) bArhiva.addEventListener("click", () => descarca(fbArhiva, bArhiva));
 
-  async function copiaza() {
-    arata(fbMesaj, "Se pregătește mesajul...");
-    let text;
-    try {
-      const f = functii();
-      const camaraPy = compuneCamara(await aduSablon(), f, { doarTrecute: true });
-      text = compuneMesaj({
+  // Mesajul se pregateste din timp (la afisarea slide-ului si cand se schimba functiile), ca sa
+  // fie un sir gata in clipul click-ului: Safari refuza clipboard dupa un await, gestul se pierde.
+  let sablonPromisiune = null;
+  let cheie = null;
+  let mesaj = null;
+  let pregatire = Promise.resolve();
+
+  function pregateste() {
+    const f = functii();
+    const k = JSON.stringify(f);
+    if (k === cheie && (mesaj !== null || sablonPromisiune)) return pregatire;
+    cheie = k;
+    mesaj = null;
+    if (bMesaj) bMesaj.dataset.gata = "nu";
+    sablonPromisiune ||= aduSablon().catch((e) => {
+      sablonPromisiune = null;
+      throw e;
+    });
+    pregatire = sablonPromisiune.then((sablon) => {
+      if (k !== cheie) return; // intre timp s-au schimbat functiile: o pregatire mai noua e in curs
+      mesaj = compuneMesaj({
         urlPachet: new URL("pachet.zip", location.href).href,
-        camaraPy,
+        camaraPy: compuneCamara(sablon, f, { doarTrecute: true }),
         neterminate: neterminate(f),
       });
+      if (bMesaj) bMesaj.dataset.gata = "da";
+    });
+    pregatire.catch(() => { cheie = null; });
+    return pregatire;
+  }
+
+  function copiazaManual(text) {
+    // clipboard lipsa sau blocat (context nesigur, permisiune refuzata): textul se copiaza cu mana
+    zonaText.value = text;
+    zonaText.hidden = false;
+    arata(fbMesaj, "Nu am putut copia automat. Mesajul este selectat mai jos: apasă Ctrl+C (sau Cmd+C).");
+    zonaText.focus();
+    zonaText.select();
+  }
+
+  function scrie(text) {
+    // writeText se cheama sincron, in gestul click-ului; doar rezultatul se asteapta
+    let p;
+    try {
+      p = navigator.clipboard.writeText(text);
+    } catch {
+      copiazaManual(text);
+      return;
+    }
+    Promise.resolve(p).then(
+      () => {
+        zonaText.hidden = true;
+        arata(fbMesaj, "Copiat. Lipește-l în Pi.", "ok");
+      },
+      () => copiazaManual(text),
+    );
+  }
+
+  async function copiaza() {
+    if (mesaj !== null) return scrie(mesaj);
+    // inca nu e gata (retea lenta sau o pregatire esuata): se asteapta, apoi se incearca
+    arata(fbMesaj, "Se pregătește mesajul...");
+    try {
+      await pregateste();
     } catch {
       arataEroare(fbMesaj, "Nu s-a putut pregăti mesajul. Verifică conexiunea la internet.", copiaza);
       return;
     }
-    try {
-      await navigator.clipboard.writeText(text);
-      zonaText.hidden = true;
-      arata(fbMesaj, "Copiat. Lipește-l în Pi.", "ok");
-    } catch {
-      // clipboard lipsa sau blocat (context nesigur, permisiune refuzata): textul se copiaza cu mana
-      zonaText.value = text;
-      zonaText.hidden = false;
-      arata(fbMesaj, "Nu am putut copia automat. Mesajul este selectat mai jos: apasă Ctrl+C (sau Cmd+C).");
-      zonaText.focus();
-      zonaText.select();
+    if (mesaj === null) {
+      arataEroare(fbMesaj, "Nu s-a putut pregăti mesajul. Încearcă din nou.", copiaza);
+      return;
     }
+    scrie(mesaj);
   }
 
   if (bMesaj) {
@@ -193,6 +243,7 @@ export function initPredare({ stare }) {
 
   function actualizeaza() {
     deseneazaLista();
+    if (bMesaj && !estePeFisier()) pregateste().catch(() => {});
     if (bMeniu) bMeniu.hidden = !(actulCurent() >= PRIMUL_ACT_CU_BUTON);
   }
 

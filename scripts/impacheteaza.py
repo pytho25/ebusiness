@@ -22,22 +22,31 @@ def fisiere():
     return sorted(gasite, key=lambda p: p.relative_to(PACHET).as_posix())
 
 
-def scrie_continut():
-    """pachet/continut.json: lista fișierelor, pentru pagina care construiește arhiva studentului.
+def text_continut():
+    """Textul lui pachet/continut.json: lista fișierelor, pentru pagina care construiește arhiva studentului.
     Nu se listează pe sine și nu intră în pachet.zip."""
     nume = [c.relative_to(PACHET).as_posix() for c in fisiere()]
-    CONTINUT.write_text(json.dumps(nume, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return json.dumps(nume, indent=2, ensure_ascii=False) + "\n"
+
+
+def scrie_continut():
+    CONTINUT.write_text(text_continut(), encoding="utf-8")
+
+
+def scrie_zip(cale):
+    """Scrie arhiva la `cale`, fără să atingă lectia-2/ (folosit și de testul care verifică dacă arhiva e la zi)."""
+    with zipfile.ZipFile(cale, "w", zipfile.ZIP_DEFLATED) as z:
+        for fisier in fisiere():
+            info = zipfile.ZipInfo(fisier.relative_to(PACHET).as_posix(), DATA_FIXA)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            z.writestr(info, fisier.read_bytes())
+    return cale
 
 
 def impacheteaza():
     scrie_continut()
-    with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
-        for cale in fisiere():
-            info = zipfile.ZipInfo(cale.relative_to(PACHET).as_posix(), DATA_FIXA)
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o644 << 16
-            z.writestr(info, cale.read_bytes())
-    return ZIP
+    return scrie_zip(ZIP)
 
 
 if __name__ == "__main__":

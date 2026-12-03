@@ -50,3 +50,10 @@ test("fara liniuta de dialog", () => {
     assert.ok(!m.includes(String.fromCharCode(0x2014)) && !m.includes(String.fromCharCode(0x2013)));
   }
 });
+
+test("mesajul cere Python direct din .venv, fara activare", () => {
+  const m = compuneMesaj({ urlPachet: U, camaraPy: CAMARA, neterminate: [] });
+  assert.ok(m.includes(".venv/bin/python"));
+  assert.ok(m.includes(".venv\\Scripts\\python.exe"));
+  assert.ok(m.includes("fără să activezi"));
+});

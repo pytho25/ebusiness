@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import subprocess
 import sys
@@ -77,3 +78,86 @@ def test_pachetul_merge_cap_coada(tmp_path):
     )
     assert r.returncode == 0, r.stdout + r.stderr
     assert (tmp_path / "jurnal.jsonl").exists()
+
+
+# ---------- Publicare ----------
+
+LECTIA = RADACINA / "lectia-2"
+LIMITA_MB = 80
+
+
+def _modul_impacheteaza():
+    spec = importlib.util.spec_from_file_location("impacheteaza_dev", SCRIPT)
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    return modul
+
+
+def test_pachet_zip_este_la_zi(tmp_path):
+    modul = _modul_impacheteaza()
+    proaspat = tmp_path / "pachet.zip"
+    modul.scrie_zip(proaspat)
+    assert ZIP.read_bytes() == proaspat.read_bytes(), "lectia-2/pachet.zip este depasit: ruleaza scripts/impacheteaza.py"
+    assert (PACHET / "continut.json").read_text(encoding="utf-8") == modul.text_continut(), (
+        "lectia-2/pachet/continut.json este depasit: ruleaza scripts/impacheteaza.py"
+    )
+
+
+def test_folderul_publicat_nu_are_fisiere_de_dezvoltare():
+    gasite = []
+    # __pycache__ locale (ignorate de git, refacute de teste) nu se publica prin git: se verifica doar fisierele urmarite
+    urmarite = subprocess.run(
+        ["git", "ls-files", "lectia-2"], cwd=RADACINA, capture_output=True, text=True, check=True
+    ).stdout.splitlines()
+    gasite += [f for f in urmarite if "__pycache__" in f or f.endswith(".pyc")]
+    for p in LECTIA.rglob("*"):
+        rel = p.relative_to(LECTIA)
+        nume = set(rel.parts)
+        if {".pytest_cache", "grafice"} & nume or any(x.startswith(".venv") for x in rel.parts):
+            gasite.append(rel.as_posix())
+        elif p.name in {"jurnal.jsonl", "jurnal.html", "solutii.py"}:
+            gasite.append(rel.as_posix())
+        elif p.name == "package.json" and rel.as_posix() != "assets/js/package.json":
+            gasite.append(rel.as_posix())
+    assert gasite == [], f"fisiere de dezvoltare in lectia-2/: {gasite}"
+    # package.json din assets/js este cunoscut si acceptat (il cer testele node)
+    assert (LECTIA / "assets" / "js" / "package.json").is_file()
+
+
+def test_dimensiunea_folderului_este_raportata():
+    def mb(radacina):
+        return sum(p.stat().st_size for p in radacina.rglob("*") if p.is_file()) / (1024 * 1024)
+
+    total = mb(LECTIA)
+    python = mb(LECTIA / "assets" / "python")
+    raport = f"lectia-2: {total:.1f} MB, din care assets/python: {python:.1f} MB (limita {LIMITA_MB} MB)"
+    print(raport)
+    assert total <= LIMITA_MB, raport
+    assert python > 0, raport
+
+
+def test_publicare_md_nu_intra_in_arhiva_si_are_continutul_cerut():
+    text = (LECTIA / "PUBLICARE.md").read_text(encoding="utf-8")
+    for cerut in ("scripts/impacheteaza.py", "AddType application/wasm .wasm", "AddType text/javascript .mjs",
+                  "curl -I", "public-main", ".cpanel.yml", "120", "node --test", "pytest"):
+        assert cerut in text, cerut
+    assert "\u2014" not in text and "\u2013" not in text
+    with zipfile.ZipFile(ZIP) as z:
+        assert not [n for n in z.namelist() if "PUBLICARE" in n]
+
+
+def test_ecranul_pornire_nu_cere_activarea_mediului():
+    html = (LECTIA / "index.html").read_text(encoding="utf-8")
+    ecran = html[html.index('data-id="p-pornire"'):html.index('data-id="m-ghiceste"')]
+    assert "Activate" not in ecran and "activate" not in ecran
+    assert ".venv/bin/python -m pip install -r requirements.txt" in ecran
+    assert ".venv\\\\Scripts\\\\python.exe -m pip install -r requirements.txt" in ecran
+    assert "3.11" in ecran and "python3 --version" in ecran and "py --version" in ecran
+    # aceleasi comenzi ca in pachet
+    citeste = (PACHET / "CITESTE.md").read_text(encoding="utf-8")
+    assert ".venv/bin/python -m pip install -r requirements.txt" in citeste
+    assert ".venv\\Scripts\\python.exe -m pip install -r requirements.txt" in citeste
+    agents = (PACHET / "AGENTS.md").read_text(encoding="utf-8")
+    assert ".venv/bin/python -m pytest teste -q" in agents
+    assert ".venv\\Scripts\\python.exe -m pytest teste -q" in agents
+    assert "activa" not in agents.lower()

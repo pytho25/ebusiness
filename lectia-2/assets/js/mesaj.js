@@ -29,7 +29,7 @@ export function compuneMesaj({ urlPachet, camaraPy, neterminate = [] }) {
     );
   }
   linii.push(
-    "3. În folderul camara-lectia-2 creează un mediu Python (.venv) și instalează în el pachetele din requirements.txt.",
+    "3. În folderul camara-lectia-2 creează un mediu Python (.venv) și instalează în el pachetele din requirements.txt, rulând Python direct din .venv (.venv/bin/python pe macOS, .venv\\Scripts\\python.exe pe Windows), fără să activezi mediul.",
     "",
     "4. Șterge fișierul camara_sablon.py, apoi rulează testele din folderul teste cu pytest. Spune-mi ce teste au trecut și ce teste nu au trecut. Nu repara nimic și nu modifica niciun fișier ca să treacă testele.",
     "",
