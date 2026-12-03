@@ -5,7 +5,7 @@ export const NUME_FUNCTII = ["rezultat_lunar", "venit_pe_canal", "rata_conversie
 
 const INCEPUT = "    ";
 
-function scheletul(nume) {
+export function scheletul(nume) {
   return `${INCEPUT}raise NotImplementedError("${nume} nu este terminată")`;
 }
 
@@ -15,7 +15,7 @@ function linii(text) {
   const l = String(text)
     .replace(/\r\n?/g, "\n")
     .split("\n")
-    .map((x) => x.replace(/^\t+/, (t) => INCEPUT.repeat(t.length)).replace(/[ \t]+$/, ""));
+    .map((x) => x.replace(/^[ \t]+/, (w) => w.replaceAll("\t", INCEPUT)).replace(/[ \t]+$/, ""));
   while (l.length && l[l.length - 1] === "") l.pop();
   return l;
 }

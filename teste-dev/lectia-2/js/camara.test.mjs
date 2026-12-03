@@ -35,6 +35,12 @@ test("taburi si linii goale in corp: indentare cu spatii, liniile goale raman go
   assert.ok(!out.includes("\t"));
 });
 
+test("taburi dupa spatii in indentare: toate devin spatii", () => {
+  const out = compuneCamara(SABLON, { rezultat_lunar: { corp: "if True:\n  \treturn 1\n\t  return 2", trecut: true } });
+  assert.match(out, /    if True:\n          return 1\n          return 2\n/);
+  assert.ok(!out.includes("\t"));
+});
+
 test("corp gol: ramane scheletul", () => {
   const out = compuneCamara(SABLON, { rezultat_lunar: { corp: "  \n\n", trecut: true } });
   assert.equal(out, SABLON);

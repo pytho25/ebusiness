@@ -931,3 +931,37 @@ def test_fiecare_ecran_de_exercitiu_are_cel_putin_unul(page, site):
     )
     assert nr[0] == 0  # d-rol
     assert all(n >= 1 for n in nr[1 : len(ECRANE_1)])
+
+
+def test_cod_stricat_dupa_trecere_si_nerulat_nu_rupe_camara(page, pagina_python):
+    deschide_python(page, pagina_python)
+    ex = page.locator("[data-id='t-functie']")
+    ex.get_by_role("button", name="Pornește Python").click()
+    asteapta_python(page)
+    editor = ex.locator("textarea")
+    editor.fill(corp_solutie("rezultat_lunar"))
+    ex.get_by_role("button", name="Rulează testele").click()
+    expect(ex.locator(".ex-test.ok")).to_have_count(3, timeout=TIMP_PYTHON)
+    assert page.evaluate("window.lectia2.stare.ia('functii').rezultat_lunar.trecut") is True
+    # editare in cod stricat, fara rerulare (change se declanseaza la pierderea focusului)
+    editor.fill("return 1 +")
+    editor.blur()
+    page.reload()
+    page.wait_for_function("window.gata === true", timeout=10_000)
+    salvat = page.evaluate("window.lectia2.stare.ia('functii').rezultat_lunar")
+    assert salvat["corp"] == "return 1 +"
+    assert salvat["trecut"] is False
+    page.locator("[data-id='t-functie']").get_by_role("button", name="Pornește Python").click()
+    asteapta_python(page)
+    sablon = SABLON.read_text(encoding="utf-8")
+    camara = in_pagina(
+        page,
+        "const m = await import('/lectia-2/assets/js/camara.js');"
+        "return m.compuneCamara(a.sablon, window.lectia2.stare.ia('functii'), {doarTrecute: true});",
+        {"sablon": sablon},
+    )
+    assert 'raise NotImplementedError("rezultat_lunar nu este terminată")' in camara
+    assert "# Încercarea ta, neterminată:\n    # return 1 +" in camara
+    r = ruleaza_testele(page, camara, "venit_pe_canal")
+    assert all("SyntaxError" not in t["mesaj"] for t in r["teste"])
+    assert all("nu este terminată" in t["mesaj"] for t in r["teste"])

@@ -14,7 +14,7 @@ import {
   liniaConstructor,
   verificaConstructor,
 } from "./verifica.js";
-import { compuneCamara, NUME_FUNCTII } from "./camara.js";
+import { compuneCamara, NUME_FUNCTII, scheletul } from "./camara.js";
 
 const registru = new Map();
 
@@ -603,13 +603,14 @@ function zonaRulare(python, la, eticheta = "Rulează") {
   const actiune = buton("btn ghost ex-py-actiune", "");
   rand.append(ruleaza, mesaj, actiune);
   let ocupat = false;
+  let esec = ""; // mesajul ultimei rulari care a aruncat
   function deseneaza() {
     const s = python ? python.stare() : "lipsa";
     const info = STARE_PYTHON[s];
     ruleaza.hidden = s !== "gata";
     ruleaza.disabled = ocupat;
-    mesaj.hidden = !info;
-    mesaj.textContent = (s === "eroare" && python.mesajEroare()) || (info ? info.text : "");
+    mesaj.hidden = !info && !esec;
+    mesaj.textContent = (s === "eroare" && python.mesajEroare()) || (info ? info.text : "") || esec;
     actiune.hidden = !(info && info.buton);
     actiune.textContent = (info && info.buton) || "";
   }
@@ -617,9 +618,13 @@ function zonaRulare(python, la, eticheta = "Rulează") {
   ruleaza.addEventListener("click", async () => {
     if (ocupat) return;
     ocupat = true;
+    esec = "";
     deseneaza();
     try {
       await la();
+    } catch (err) {
+      console.error("Rularea a esuat:", err);
+      esec = "Ceva nu a mers la rulare. Încearcă din nou.";
     } finally {
       ocupat = false;
       deseneaza();
@@ -768,7 +773,7 @@ function monteazaFunctie(corp, config, ctx) {
   }
   const citeste = () => ctx.stare?.ia("functii", {}) || {};
   const salvat = citeste()[nume];
-  const schelet = `raise NotImplementedError("${nume} nu este terminată")`;
+  const schelet = scheletul(nume).trim();
   if (config.enunt) corp.append(el("p", "ex-intrebare", config.enunt));
   corp.append(codBloc(`${config.semnatura || `def ${nume}(...):`}${config.doc ? `\n    """${config.doc}"""` : ""}`, "ex-cod ex-semnatura"));
   const editor = el("textarea", "ex-editor", null, {
@@ -789,7 +794,8 @@ function monteazaFunctie(corp, config, ctx) {
       [nume]: { corp: editor.value, doc: config.doc ?? vechi.doc ?? "", trecut: trecut ?? vechi.trecut === true },
     });
   };
-  editor.addEventListener("change", () => salveaza());
+  // orice modificare nerulata este necontrolata: trecut devine false, ca camara.py sa ramana importabil
+  editor.addEventListener("change", () => salveaza(false));
 
   const teste = el("ul", "ex-teste");
   const mesaj = el("p", "ex-py-eroare ex-mesaj-test");
@@ -828,8 +834,12 @@ function monteazaFunctie(corp, config, ctx) {
         fb(`Trec ${bune} din ${r.teste.length} teste. Citește mesajul de mai sus.`, "bad");
       }
       if (nume === "grafic_canale" && r.teste.length) {
-        const g = await ctx.python.ruleaza(COD_GRAFIC);
-        if (g.ok && g.imagini.length) arata({ imagini: g.imagini });
+        try {
+          const g = await ctx.python.ruleaza(COD_GRAFIC);
+          if (g.ok && g.imagini.length) arata({ imagini: g.imagini });
+        } catch {
+          // fara imagine
+        }
       }
     },
     "Rulează testele",
