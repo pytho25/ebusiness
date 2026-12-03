@@ -1,4 +1,6 @@
 import filecmp
+import json
+import textwrap
 from pathlib import Path
 
 from _lectie import ruleaza_teste
@@ -56,3 +58,30 @@ def test_fisierele_de_date_sunt_identice():
         RADACINA / "lectia-2" / "date" / "camara_saptamanal.csv",
     ]:
         assert filecmp.cmp(sursa, copie, shallow=False), copie
+
+
+# ---------- fisierele de referinta pentru camara.js ----------
+# Regenerare: PYTHONPATH=lectia-2/pachet:teste-dev/lectia-2 .venv-dev/bin/python teste-dev/lectia-2/test_camara_referinta.py
+
+JS = Path(__file__).resolve().parent / "js"
+
+
+def _referinte():
+    """(camara.py compus de Python, solutiile in forma pe care o primeste camara.js)."""
+    solutii = {
+        nume: {"corp": textwrap.dedent(s["corp"]), "doc": s["doc"].strip(), "trecut": True}
+        for nume, s in SOLUTII.items()
+    }
+    return compune(SOLUTII), json.dumps(solutii, ensure_ascii=False, indent=2) + "\n"
+
+
+def test_referintele_pentru_camara_js_sunt_la_zi():
+    camara, solutii = _referinte()
+    assert (JS / "camara_referinta.py.txt").read_text(encoding="utf-8") == camara
+    assert (JS / "camara_solutii.json").read_text(encoding="utf-8") == solutii
+
+
+if __name__ == "__main__":
+    _camara, _solutii = _referinte()
+    (JS / "camara_referinta.py.txt").write_text(_camara, encoding="utf-8")
+    (JS / "camara_solutii.json").write_text(_solutii, encoding="utf-8")

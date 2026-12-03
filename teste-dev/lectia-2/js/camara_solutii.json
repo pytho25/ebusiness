@@ -1,0 +1,22 @@
+{
+  "rezultat_lunar": {
+    "corp": "luna_aleasa = df[df[\"luna\"] == luna]\nreturn round(luna_aleasa[\"contributie\"].sum() - COSTURI_FIXE_LUNA, 2)",
+    "doc": "\"\"\"Contribuția lunii minus costurile fixe, rotunjită la 2 zecimale.\"\"\"",
+    "trecut": true
+  },
+  "venit_pe_canal": {
+    "corp": "luna_aleasa = df[df[\"luna\"] == luna]\nreturn luna_aleasa.groupby(\"canal\")[\"venit\"].sum().sort_values(ascending=False)",
+    "doc": "\"\"\"Venitul fiecărui canal într-o lună, de la cel mai mare la cel mai mic.\"\"\"",
+    "trecut": true
+  },
+  "rata_conversie": {
+    "corp": "canale = sorted(df[\"canal\"].unique())\nif canal not in canale:\n    raise ValueError(f\"Canal necunoscut: {canal!r}. Canale valide: {', '.join(canale)}\")\nselectie = df[df[\"canal\"] == canal]\nif luna is not None:\n    selectie = selectie[selectie[\"luna\"] == luna]\nreturn round(selectie[\"comenzi\"].sum() / selectie[\"vizite\"].sum() * 100, 2)",
+    "doc": "\"\"\"Comenzi la 100 de vizite pentru un canal, opțional pe o lună.\"\"\"",
+    "trecut": true
+  },
+  "grafic_canale": {
+    "corp": "venit = venit_pe_canal(df, luna)\nfig, ax = plt.subplots()\nax.bar(venit.index, venit.values)\nax.set_ylim(bottom=0)\nax.set_title(f\"Venit pe canal, {luna}\")\nax.set_ylabel(\"Venit (lei)\")\nif cale is not None:\n    fig.savefig(cale)\nreturn fig",
+    "doc": "\"\"\"Grafic cu bare: venitul pe canal într-o lună.\"\"\"",
+    "trecut": true
+  }
+}

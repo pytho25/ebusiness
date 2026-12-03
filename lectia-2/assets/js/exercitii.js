@@ -1,6 +1,6 @@
 // Exercitiile paginii. Nimic nu atinge `document` la import: totul porneste din monteazaTot().
 // Fiecare exercitiu: <div class="ex" data-tip data-id><script type="application/json">config</script></div>
-// Tipurile `cod` si `constructor` ruleaza Python prin ctx.python (python.js).
+// Tipurile `cod`, `constructor` si `functie` ruleaza Python prin ctx.python (python.js).
 import {
   verificaAlegere,
   verificaCosuri,
@@ -14,6 +14,7 @@ import {
   liniaConstructor,
   verificaConstructor,
 } from "./verifica.js";
+import { compuneCamara, NUME_FUNCTII } from "./camara.js";
 
 const registru = new Map();
 
@@ -595,9 +596,9 @@ const STARE_PYTHON = {
 
 // Randul cu butonul „Rulează”; cat timp Python nu e gata, in locul lui apare starea (si, unde se
 // poate, un buton de pornire sau de reincercare). la() este async si se cheama doar cand Python e gata.
-function zonaRulare(python, la) {
+function zonaRulare(python, la, eticheta = "Rulează") {
   const rand = el("div", "row ex-py");
-  const ruleaza = buton("btn ex-ruleaza", "Rulează");
+  const ruleaza = buton("btn ex-ruleaza", eticheta);
   const mesaj = el("span", "ex-py-stare", "", { "aria-live": "polite" });
   const actiune = buton("btn ghost ex-py-actiune", "");
   rand.append(ruleaza, mesaj, actiune);
@@ -737,6 +738,136 @@ function monteazaConstructor(corp, config, ctx) {
   if (ctx.deja) corect();
 }
 
+// ---------- functie ----------
+
+const SABLON_URL = new URL("../../pachet/camara_sablon.py", import.meta.url).href;
+let sablonPromis = null;
+
+// Sablonul camara.py, adus o singura data; la esec urmatoarea rulare incearca din nou.
+function aduSablon() {
+  if (!sablonPromis) {
+    sablonPromis = fetch(SABLON_URL).then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.text();
+    });
+    sablonPromis.catch(() => {
+      sablonPromis = null;
+    });
+  }
+  return sablonPromis;
+}
+
+const COD_GRAFIC = 'import camara\ncamara.grafic_canale(camara.incarca(), "noiembrie")';
+
+function monteazaFunctie(corp, config, ctx) {
+  const nume = config.functie;
+  if (!NUME_FUNCTII.includes(nume)) throw new Error(`functie: nume necunoscut ${nume}`);
+  const indicii = config.indicii;
+  if (!Array.isArray(indicii) || indicii.length !== 3 || indicii.some((i) => typeof i !== "string")) {
+    throw new Error("functie: indicii trebuie sa fie trei texte");
+  }
+  const citeste = () => ctx.stare?.ia("functii", {}) || {};
+  const salvat = citeste()[nume];
+  const schelet = `raise NotImplementedError("${nume} nu este terminată")`;
+  if (config.enunt) corp.append(el("p", "ex-intrebare", config.enunt));
+  corp.append(codBloc(`${config.semnatura || `def ${nume}(...):`}${config.doc ? `\n    """${config.doc}"""` : ""}`, "ex-cod ex-semnatura"));
+  const editor = el("textarea", "ex-editor", null, {
+    spellcheck: "false",
+    autocapitalize: "off",
+    autocomplete: "off",
+    rows: "8",
+    "aria-label": `Corpul funcției ${nume}`,
+  });
+  editor.value = salvat && typeof salvat.corp === "string" ? salvat.corp : schelet;
+
+  const salveaza = (trecut) => {
+    if (!ctx.stare) return;
+    const fiecare = citeste();
+    const vechi = fiecare[nume] || {};
+    ctx.stare.pune("functii", {
+      ...fiecare,
+      [nume]: { corp: editor.value, doc: config.doc ?? vechi.doc ?? "", trecut: trecut ?? vechi.trecut === true },
+    });
+  };
+  editor.addEventListener("change", () => salveaza());
+
+  const teste = el("ul", "ex-teste");
+  const mesaj = el("p", "ex-py-eroare ex-mesaj-test");
+  mesaj.hidden = true;
+  const corect = () => fb("Corect. " + (config.explicatie || "Toate testele au trecut."), "ok");
+  let arata;
+
+  const rand = zonaRulare(
+    ctx.python,
+    async () => {
+      let sablon;
+      try {
+        sablon = await aduSablon();
+      } catch {
+        fb("Nu am putut citi șablonul camara.py. Încearcă din nou.", "bad");
+        return;
+      }
+      const functii = { ...citeste(), [nume]: { corp: editor.value, trecut: true } };
+      const r = await ctx.python.testeaza(compuneCamara(sablon, functii, { doarTrecute: true }), nume);
+      teste.textContent = "";
+      for (const t of r.teste) {
+        const li = el("li", "ex-test " + (t.trecut ? "ok" : "bad"));
+        li.append(el("span", "ex-test-stare", t.trecut ? "Trecut" : "Picat"), " ", el("span", "ex-test-descriere", t.descriere || t.nume));
+        teste.append(li);
+      }
+      const picat = r.teste.find((t) => !t.trecut);
+      mesaj.textContent = picat ? picat.mesaj : "";
+      mesaj.hidden = !picat;
+      salveaza(r.ok);
+      arata(null);
+      if (r.ok) {
+        corect();
+        ctx.rezolva();
+      } else {
+        const bune = r.teste.filter((t) => t.trecut).length;
+        fb(`Trec ${bune} din ${r.teste.length} teste. Citește mesajul de mai sus.`, "bad");
+      }
+      if (nume === "grafic_canale" && r.teste.length) {
+        const g = await ctx.python.ruleaza(COD_GRAFIC);
+        if (g.ok && g.imagini.length) arata({ imagini: g.imagini });
+      }
+    },
+    "Rulează testele",
+  );
+  const readu = buton("btn ghost ex-readu", "Readu scheletul");
+  readu.addEventListener("click", () => {
+    editor.value = schelet;
+    salveaza(false);
+  });
+  rand.append(readu);
+
+  // indicii in trei trepte; cate au fost aratate se pastreaza in stare, sub id-ul exercitiului
+  const aratate = Math.min(3, Math.max(0, Number(ctx.stare?.ia("indicii", {})?.[ctx.id]) || 0));
+  let nr = aratate;
+  const lista = el("ol", "ex-indicii");
+  const indiciu = buton("btn ghost ex-indiciu", "");
+  const deseneazaIndicii = () => {
+    lista.textContent = "";
+    indicii.slice(0, nr).forEach((t) => lista.append(el("li", null, t)));
+    lista.hidden = nr === 0;
+    indiciu.textContent = nr === 0 ? "Arată un indiciu" : "Arată următorul indiciu";
+    indiciu.hidden = nr >= 3;
+  };
+  indiciu.addEventListener("click", () => {
+    nr = Math.min(3, nr + 1);
+    ctx.stare?.pune("indicii", { ...(ctx.stare.ia("indicii", {}) || {}), [ctx.id]: nr });
+    deseneazaIndicii();
+  });
+  rand.append(indiciu);
+
+  corp.append(editor, rand, teste, mesaj);
+  arata = zonaRezultat(corp);
+  corp.append(lista);
+  const fb = feedback(corp);
+  deseneazaIndicii();
+  if (ctx.deja) corect();
+}
+
 inregistreaza("alegere", monteazaAlegere);
 inregistreaza("cosuri", monteazaCosuri);
 inregistreaza("ordine", monteazaOrdine);
@@ -748,6 +879,7 @@ inregistreaza("pas", monteazaPas);
 inregistreaza("copiere", monteazaCopiere);
 inregistreaza("cod", monteazaCod);
 inregistreaza("constructor", monteazaConstructor);
+inregistreaza("functie", monteazaFunctie);
 
 // ---------- montare ----------
 

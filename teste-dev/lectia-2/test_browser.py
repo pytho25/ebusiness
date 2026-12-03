@@ -683,3 +683,151 @@ def test_alegere_restaurata_are_varianta_corecta_apasata(page, pagina_exercitii)
     page.locator("[data-id='t-alegere'] .opt[data-i='1']").click()
     deschide_exercitii(page, pagina_exercitii, curat=False)
     assert page.locator("[data-id='t-alegere'] .opt[data-i='1']").get_attribute("aria-pressed") == "true"
+
+
+# ---------- Task 7: editorul de functii si camara.py ----------
+
+
+def corp_solutie(nume):
+    """Corpul de referinta al functiei, fara indentarea de 4 spatii din camara.py."""
+    return "\n".join(l[4:] for l in SOLUTII[nume]["corp"].split("\n"))
+
+
+def test_functia_cu_sintaxa_stricata_compusa_cu_doarTrecute_se_importa(page, pagina_python):
+    deschide_python(page, pagina_python)
+    asteapta_python(page)
+    sablon = SABLON.read_text(encoding="utf-8")
+    functii = {
+        "rezultat_lunar": {"corp": corp_solutie("rezultat_lunar"), "trecut": True},
+        "rata_conversie": {"corp": "return 1 +", "trecut": False},
+    }
+    arg = {"sablon": sablon, "functii": functii}
+    camara_js = (
+        "const m = await import('/lectia-2/assets/js/camara.js');"
+        "return [m.compuneCamara(a.sablon, a.functii, {doarTrecute: true}), m.compuneCamara(a.sablon, a.functii)];"
+    )
+    cu_doar_trecute, fara = in_pagina(page, camara_js, arg)
+    # fara doarTrecute fisierul nu se poate importa: proba chiar prinde ceva
+    r = ruleaza_testele(page, fara, "rezultat_lunar")
+    assert r["ok"] is False
+    assert "SyntaxError" in r["teste"][0]["mesaj"]
+    # cu doarTrecute, functia terminata isi trece testele, iar cea stricata e doar neterminata
+    r = ruleaza_testele(page, cu_doar_trecute, "rezultat_lunar")
+    assert r["ok"] is True, r
+    assert len(r["teste"]) == 3
+    r = ruleaza_testele(page, cu_doar_trecute, "rata_conversie")
+    assert r["ok"] is False
+    assert all("SyntaxError" not in t["mesaj"] for t in r["teste"])
+    assert all("nu este terminată" in t["mesaj"] for t in r["teste"])
+
+
+def test_editorul_bifeaza_testele_si_pastreaza_codul(page, pagina_python):
+    deschide_python(page, pagina_python)
+    ex = page.locator("[data-id='t-functie']")
+    # cat timp Python nu e pornit, nu se poate rula
+    expect(ex.get_by_role("button", name="Pornește Python")).to_be_visible()
+    ex.get_by_role("button", name="Pornește Python").click()
+    asteapta_python(page)
+    expect(ex.locator(".ex-semnatura")).to_contain_text("def rezultat_lunar(df, luna):")
+    expect(ex.locator(".ex-semnatura")).to_contain_text("Contribuția lunii minus costurile fixe")
+    editor = ex.locator("textarea")
+    # corpul gresit: testele pica si se vede mesajul primului test picat
+    editor.fill("return 0")
+    ex.get_by_role("button", name="Rulează testele").click()
+    expect(ex.locator(".ex-test.bad").first).to_be_visible(timeout=TIMP_PYTHON)
+    expect(ex.locator(".ex-test")).to_have_count(3)
+    assert ex.locator(".ex-mesaj-test").inner_text().strip() != ""
+    assert rezolvat(page, "t-functie") is None
+    # corpul de referinta: trei teste verzi
+    editor.fill(corp_solutie("rezultat_lunar"))
+    ex.get_by_role("button", name="Rulează testele").click()
+    expect(ex.locator(".ex-test.ok")).to_have_count(3, timeout=TIMP_PYTHON)
+    expect(ex.locator(".ex-test.bad")).to_have_count(0)
+    expect(ex.locator(".ex-test").first).to_contain_text("Septembrie dă 18.088 lei")
+    expect(ex.locator(".ex-fb")).to_contain_text("Corect")
+    assert rezolvat(page, "t-functie") is True
+    stare = page.evaluate("window.lectia2.stare.ia('functii')")
+    assert stare["rezultat_lunar"]["trecut"] is True
+    assert stare["rezultat_lunar"]["corp"] == corp_solutie("rezultat_lunar")
+    # dupa reincarcare: corpul este in zona de scris, exercitiul ramane rezolvat
+    page.reload()
+    page.wait_for_function("window.gata === true", timeout=10_000)
+    ex = page.locator("[data-id='t-functie']")
+    expect(ex.locator("textarea")).to_have_value(corp_solutie("rezultat_lunar"))
+    expect(ex.locator(".ex-fb")).to_contain_text("Corect")
+    # "Readu scheletul" pune la loc scheletul
+    ex.get_by_role("button", name="Readu scheletul").click()
+    expect(ex.locator("textarea")).to_have_value('raise NotImplementedError("rezultat_lunar nu este terminată")')
+
+
+def test_editorul_cu_sintaxa_stricata_nu_blocheaza(page, pagina_python):
+    deschide_python(page, pagina_python)
+    ex = page.locator("[data-id='t-functie']")
+    ex.get_by_role("button", name="Pornește Python").click()
+    asteapta_python(page)
+    ex.locator("textarea").fill("return 1 +")
+    ex.get_by_role("button", name="Rulează testele").click()
+    expect(ex.locator(".ex-mesaj-test")).to_contain_text("SyntaxError", timeout=TIMP_PYTHON)
+    assert rezolvat(page, "t-functie") is None
+    assert page.evaluate("window.lectia2.stare.ia('functii')")["rezultat_lunar"]["trecut"] is False
+
+
+def test_indiciile_apar_pe_rand(page, pagina_python):
+    deschide_python(page, pagina_python)
+    ex = page.locator("[data-id='t-functie']")
+    assert ex.locator(".ex-indicii li").count() == 0
+    buton = ex.locator(".ex-indiciu")
+    expect(buton).to_have_text("Arată un indiciu")
+    buton.click()
+    expect(ex.locator(".ex-indicii li")).to_have_text(["Primul indiciu."])
+    buton.click()
+    expect(ex.locator(".ex-indicii li")).to_have_text(["Primul indiciu.", "Al doilea indiciu."])
+    buton.click()
+    expect(ex.locator(".ex-indicii li")).to_have_count(3)
+    expect(buton).to_be_hidden()
+    # numarul indiciilor aratate se pastreaza
+    page.reload()
+    page.wait_for_function("window.gata === true", timeout=10_000)
+    expect(page.locator("[data-id='t-functie'] .ex-indicii li")).to_have_count(3)
+
+
+def test_grafic_canale_arata_imaginea_dupa_teste(page, pagina_python):
+    deschide_python(page, pagina_python)
+    ex = page.locator("[data-id='t-grafic']")
+    ex.get_by_role("button", name="Pornește Python").click()
+    asteapta_python(page)
+    # grafic_canale foloseste venit_pe_canal: se salveaza intai functia lui, ca in lectie
+    page.evaluate(
+        "(c) => window.lectia2.stare.pune('functii', {venit_pe_canal: {corp: c, doc: '', trecut: true}})",
+        corp_solutie("venit_pe_canal"),
+    )
+    ex.locator("textarea").fill(corp_solutie("grafic_canale"))
+    ex.get_by_role("button", name="Rulează testele").click()
+    expect(ex.locator(".ex-fb")).to_contain_text("Corect", timeout=TIMP_PYTHON)
+    imagine = ex.locator(".ex-imagini img")
+    expect(imagine).to_have_count(1, timeout=TIMP_PYTHON)
+    assert imagine.get_attribute("src").startswith("data:image/png;base64,")
+    # corp care nu deseneaza: fara imagine
+    ex.locator("textarea").fill("return None")
+    ex.get_by_role("button", name="Rulează testele").click()
+    expect(ex.locator(".ex-fb")).to_contain_text("din", timeout=TIMP_PYTHON)
+    expect(ex.locator(".ex-imagini img")).to_have_count(0)
+
+
+def test_functie_cu_config_stricat_este_marcata_ca_eroare(page, pagina_python):
+    deschide_python(page, pagina_python)
+    # exercitiul stricat se monteaza din test, ca sa nu poarte eroarea de consola pe pagina comuna
+    page.evaluate(
+        """async () => {
+          const { monteazaTot } = await import('/lectia-2/assets/js/exercitii.js');
+          const d = document.createElement('div');
+          d.className = 'ex'; d.dataset.tip = 'functie'; d.dataset.id = 't-functie-rea';
+          d.innerHTML = '<script type="application/json">{"functie":"rezultat_lunar","indicii":["doar unul"]}<\\/script>';
+          document.querySelector('main').append(d);
+          monteazaTot(document, { stare: window.lectia2.stare, python: window.py });
+        }"""
+    )
+    ex = page.locator("[data-id='t-functie-rea']")
+    expect(ex).to_have_class("ex ex-eroare")
+    expect(ex).to_contain_text("nu s-a putut încărca")
+    assert page.locator("[data-id='t-functie'].montat").count() == 1
