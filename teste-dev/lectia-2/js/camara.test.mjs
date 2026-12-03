@@ -82,6 +82,11 @@ test("docstring cu trei ghilimele in text nu rupe fisierul", () => {
   assert.equal((out.match(/"""/g) || []).length % 2, 0);
 });
 
+test("docstring cu backslash nu rupe fisierul", () => {
+  const out = compuneCamara(SABLON, { rezultat_lunar: { corp: "return 1", doc: "Cale C:\\Users\\nume\\", trecut: true } });
+  assert.match(out, /    # >>> doc:rezultat_lunar\n    """Cale C:\\\\Users\\\\nume\\\\"""\n    # <<< doc:rezultat_lunar/);
+});
+
 test("docstring multilinie este indentat", () => {
   const out = compuneCamara(SABLON, { venit_pe_canal: { corp: "return 1", doc: "Prima linie.\n\nA doua.", trecut: true } });
   assert.match(out, /    # >>> doc:venit_pe_canal\n    """Prima linie.\n\n    A doua."""\n    # <<< doc:venit_pe_canal/);

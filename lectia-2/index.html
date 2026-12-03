@@ -146,7 +146,7 @@
 <section class="screen" data-id="a3-coloana" data-act="3" data-act-nume="Tabelul" data-title="Tabelul" hidden>
   <p class="eyebrow">Actul 3 · Tabelul</p>
   <h2>Un tabel are <mark>rânduri</mark> și <mark>coloane</mark></h2>
-  <p class="lede">În Python, tabelul din fișierul Cămării se numește <b>DataFrame</b>, iar noi îl vom ține în variabila <code>df</code>. Fiecare rând este o săptămână pe un canal, fiecare coloană un fel de cifră. Iată primele rânduri.</p>
+  <p class="lede">În Python, tabelul din fișierul Cămării se numește <b>DataFrame</b>, iar noi îl vom ține în variabila <code>df</code>. Fiecare rând este o săptămână pe un canal, fiecare coloană un fel de cifră. Iată câteva coloane din primele rânduri.</p>
   <div class="ex" data-tip="click" data-id="a3-coloana">
 <script type="application/json">
 {"titlu":"Apasă pe coloana care spune cât rămâne după costuri","stil":"tabel","antet":["saptamana","canal","comenzi","venit","cost_marketing","contributie"],"randuri":[[1,"Căutare",60,9000,0,3210.0],[2,"Căutare",60,9000,0,3210.0],[3,"Căutare",61,9150,0,3263.5],[4,"Căutare",60,9000,0,3210.0]],"corect":"col5","feedback":"Nu această coloană. Caută cea care rămâne după ce scazi costurile."}
@@ -209,12 +209,154 @@
 <script type="application/json">
 {"titlu":"Grupează și adună","corect":{"grupeaza":"luna","coloana":"contributie","operatie":"sum"},"enunt":"Rezultatul lunii este contribuția minus costurile fixe. Mai întâi contribuția pe lună.","explicatie":"Contribuția pe fiecare lună, adunată din toate canalele."}
 </script></div>
-  <p class="lede">Din contribuție se scad încă 10.000 lei costuri fixe pe lună. Rulează și pasul acesta.</p>
+  <p class="lede">Din contribuție se scad încă 10.000 lei costuri fixe pe lună. Rulează și pasul acesta. Pandas afișează lunile în ordine alfabetică, nu în cea a calendarului: noiembrie, octombrie, septembrie.</p>
   <div class="ex" data-tip="cod" data-id="a3-rezultat">
 <script type="application/json">
 {"titlu":"Scade costurile fixe","enunt":"Același calcul, cu scăderea costurilor fixe pentru fiecare lună.","cod":"import pandas as pd\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\n\npe_luna = df.groupby(\"luna\")[\"contributie\"].sum()\nfor luna, suma in pe_luna.items():\n    print(luna, round(suma - 10000, 2))","asteptat":"noiembrie 6758.05\noctombrie 10203.09\nseptembrie 18088.0","explicatie":"18.088 în septembrie și 6.758,05 în noiembrie: aceleași cifre ca în Lecția 1."}
 </script></div>
   <p class="lede dupa">Aceleași cifre ca în Lecția 1, de data asta scoase de cod. Pe un tabel de un milion de rânduri, calculul ar arăta la fel.</p>
+</section>
+
+<!-- Actul 4: Funcții -->
+<section class="screen" data-id="a4-anatomie" data-act="4" data-act-nume="Funcții" data-title="Anatomia unei funcții" hidden>
+  <p class="eyebrow">Actul 4 · Funcții</p>
+  <h2>O funcție este o <mark>rețetă cu nume</mark></h2>
+  <p class="lede">Ai folosit deja funcții gata făcute: <code>print</code>, <code>round</code>, <code>len</code>. De acum le scriem noi. Rândul <code>def</code> dă numele funcției și spune ce primește, iar <code>return</code> spune ce întoarce. Iată una mică, pentru venitul unei săptămâni: prețul unei comenzi înmulțit cu numărul de comenzi.</p>
+  <pre class="ex-cod">def venit_total(pret, comenzi):
+    return pret * comenzi</pre>
+  <div class="ex" data-tip="click" data-id="a4-anatomie">
+<script type="application/json">
+{"titlu":"Apasă pe numele funcției","stil":"lista","elemente":[{"text":"venit_total","tinta":"nume"},{"text":"pret","tinta":"p1"},{"text":"comenzi","tinta":"p2"},{"text":"pret * comenzi","tinta":"intoarce"}],"corect":"nume","feedback":"Nu acesta. Numele stă imediat după def."}
+</script></div>
+  <div class="ex" data-tip="click" data-id="a4-anatomie-parametru">
+<script type="application/json">
+{"titlu":"Apasă pe un parametru","stil":"lista","elemente":[{"text":"venit_total","tinta":"nume"},{"text":"pret","tinta":"p1"},{"text":"comenzi","tinta":"p2"},{"text":"pret * comenzi","tinta":"intoarce"}],"corect":["p1","p2"],"feedback":"Nu acesta. Parametrii sunt cuvintele din paranteza de după nume: ce primește funcția."}
+</script></div>
+  <div class="ex" data-tip="click" data-id="a4-anatomie-intoarce">
+<script type="application/json">
+{"titlu":"Apasă pe ce întoarce funcția","stil":"lista","elemente":[{"text":"venit_total","tinta":"nume"},{"text":"pret","tinta":"p1"},{"text":"comenzi","tinta":"p2"},{"text":"pret * comenzi","tinta":"intoarce"}],"corect":"intoarce","feedback":"Nu acesta. Ce întoarce funcția stă după cuvântul return."}
+</script></div>
+  <p class="lede dupa">Nume, parametri, valoare întoarsă. Cu <code>venit_total(150, 60)</code> primești 9000, venitul din săptămâna 1 la Căutare.</p>
+</section>
+
+<section class="screen" data-id="a4-ordine" data-act="4" data-act-nume="Funcții" data-title="Liniile unei funcții" hidden>
+  <h2>Corpul funcției se citește de sus în jos</h2>
+  <p class="lede">Iată liniile funcției <code>rezultat_lunar</code>, cea care va da cifrele din Lecția 1 pentru orice lună. Sunt amestecate. Mutarea unei linii cere să apeși întâi una, apoi pe locul ei. Fiecare linie are nevoie de ce a fost definit mai sus.</p>
+  <div class="ex" data-tip="ordine" data-id="a4-ordine">
+<script type="application/json">
+{"titlu":"Pune liniile în ordine","linii":["def rezultat_lunar(df, luna):","    luna_aleasa = df[df[\"luna\"] == luna]","    contributie = luna_aleasa[\"contributie\"].sum()","    return round(contributie - COSTURI_FIXE_LUNA, 2)"],"acceptate":[[0,1,2,3]],"initial":[2,0,3,1]}
+</script></div>
+  <p class="lede dupa">Definiția, apoi filtrul, apoi suma, apoi rezultatul. Ordinea contează: <code>contributie</code> nu există până nu rulează linia care o calculează.</p>
+</section>
+
+<section class="screen" data-id="a4-greseala" data-act="4" data-act-nume="Funcții" data-title="O greșeală frecventă" hidden>
+  <h2>Un singur semn în plus sau în minus</h2>
+  <p class="lede">Funcția de mai jos ar trebui să întoarcă doar rândurile canalului Reclame. Nu pornește. Caută linia greșită.</p>
+  <div class="ex" data-tip="click" data-id="a4-greseala">
+<script type="application/json">
+{"titlu":"Apasă pe linia greșită","stil":"cod","elemente":[{"text":"def doar_reclame(df):","tinta":"l0"},{"text":"    reclame = df[df[\"canal\"] = \"Reclame\"]","tinta":"l1"},{"text":"    return reclame","tinta":"l2"}],"corect":"l1","feedback":"Nu această linie. Caută comparația: ce semn ai pus între df[\"canal\"] și \"Reclame\"?"}
+</script></div>
+  <p class="lede dupa">Un egal pune o valoare sub o etichetă, două egaluri compară. Python spune el însuși: „SyntaxError: cannot assign to subscript here. Maybe you meant '==' instead of '='?”.</p>
+</section>
+
+<section class="screen" data-id="a4-f1" data-act="4" data-act-nume="Funcții" data-title="Funcția rezultat_lunar" hidden>
+  <h2>Prima ta funcție: rezultatul lunii</h2>
+  <p class="lede">Funcția primește tabelul și o lună și întoarce rezultatul lunii: contribuția adunată, minus costurile fixe, rotunjit la 2 zecimale. Filtrul pe lună este deja scris. Tu adaugi suma și scăderea. Testele de mai jos sunt cifrele din Lecția 1.</p>
+  <div class="ex" data-tip="functie" data-id="a4-f1">
+<script type="application/json">
+{"titlu":"rezultat_lunar","enunt":"Completează corpul funcției, apoi apasă „Rulează testele”.","functie":"rezultat_lunar","semnatura":"def rezultat_lunar(df, luna):","doc":"Contribuția lunii minus costurile fixe, rotunjită la 2 zecimale.","start":"luna_aleasa = df[df[\"luna\"] == luna]\n# Continuă: adună contribuția, scade costurile fixe, rotunjește.","indicii":["Ai deja rândurile lunii în luna_aleasa. Mai întâi adună coloana contributie din ele: luna_aleasa[\"contributie\"].sum().","Din suma aceea scazi COSTURI_FIXE_LUNA, o valoare deja definită în camara.py. Rezultatul se rotunjește la 2 zecimale cu round(..., 2).","Aproape tot rândul: return round(luna_aleasa[\"contributie\"].sum() - ___, 2). Pune în gol numele constantei cu costurile fixe."],"explicatie":"Septembrie, octombrie și noiembrie dau 18.088, 10.203,09 și 6.758,05 lei."}
+</script></div>
+  <p class="lede dupa">Funcția dă cifrele din Lecția 1 pentru oricare dintre luni, cu o singură linie de apel.</p>
+</section>
+
+<section class="screen" data-id="a4-f2" data-act="4" data-act-nume="Funcții" data-title="Funcția venit_pe_canal" hidden>
+  <h2>Venitul fiecărui canal, de la cel mai mare la cel mai mic</h2>
+  <p class="lede">A doua funcție întoarce, pentru o lună, venitul fiecărui canal, începând cu cel mai bun. Filtrul pe lună este iar dat. Tu scrii gruparea după canal și sortarea. Pentru noiembrie, Căutare trebuie să fie prima.</p>
+  <div class="ex" data-tip="functie" data-id="a4-f2">
+<script type="application/json">
+{"titlu":"venit_pe_canal","enunt":"Completează corpul funcției, apoi apasă „Rulează testele”.","functie":"venit_pe_canal","semnatura":"def venit_pe_canal(df, luna):","doc":"Venitul fiecărui canal într-o lună, de la cel mai mare la cel mai mic.","start":"luna_aleasa = df[df[\"luna\"] == luna]\n# Continuă: grupează după canal, adună venitul, sortează.","indicii":["După filtru, grupează rândurile după canal și ia coloana venit: luna_aleasa.groupby(\"canal\")[\"venit\"].","Adună venitul fiecărui canal cu .sum(). Rezultatul este o serie, cu numele canalelor ca etichete.","Rămâne ordinea: return luna_aleasa.groupby(\"canal\")[\"venit\"].sum().sort_values(___). Cu ce valoare pentru ascending ajungi de la cel mai mare la cel mai mic?"],"explicatie":"Căutare, Reclame, Email, Direct: ordinea din noiembrie."}
+</script></div>
+  <p class="lede dupa">Gruparea și sortarea sunt aceleași pe care le-ai făcut cu mâna în Lecția 1, doar că acum le poți chema pentru orice lună.</p>
+</section>
+
+<section class="screen" data-id="a4-f3" data-act="4" data-act-nume="Funcții" data-title="Funcția rata_conversie" hidden>
+  <h2>Rata de conversie, cu o capcană</h2>
+  <p class="lede">Rata de conversie înseamnă câte comenzi vin la 100 de vizite. Funcția primește un canal și, opțional, o lună. Fără lună, calculează pe tot intervalul. Un canal scris greșit trebuie să dea o eroare care arată canalele valide. Aici scrii singur tot corpul.</p>
+  <div class="ex" data-tip="functie" data-id="a4-f3">
+<script type="application/json">
+{"titlu":"rata_conversie","enunt":"Scrie corpul funcției, apoi apasă „Rulează testele”.","functie":"rata_conversie","semnatura":"def rata_conversie(df, canal, luna=None):","doc":"Comenzi la 100 de vizite pentru un canal, opțional pe o lună.","indicii":["Filtrează întâi canalul: selectie = df[df[\"canal\"] == canal]. Dacă luna nu este None, filtrează și după lună, cu un if.","Atenție la capcană: rata se calculează din totaluri, nu ca media ratelor săptămânale. Adună comenzile, adună vizitele, apoi împarte. Pentru Reclame, media ratelor dă 1,87, iar totalurile dau 1,82.","Un canal necunoscut cere un ValueError, de pus înaintea filtrului:\ncanale = sorted(df[\"canal\"].unique())\nif canal not in canale:\n    raise ValueError(f\"Canal necunoscut: {canal!r}. Canale valide: {', '.join(canale)}\")\nPe ultimul rând: return round(___ / ___ * 100, 2), cu totalul comenzilor și totalul vizitelor din selecție."],"explicatie":"Rata vine din totaluri, deci Reclame dă 1,82 pe tot intervalul."}
+</script></div>
+  <p class="lede dupa">Media ratelor săptămânale și rata din totaluri nu sunt același număr. Săptămânile cu multe vizite trebuie să conteze mai mult, iar împărțirea totalurilor se ocupă de asta.</p>
+</section>
+
+<section class="screen" data-id="a4-docstring" data-act="4" data-act-nume="Funcții" data-title="Docstring-uri" hidden>
+  <h2>Funcția ta merge. Poate s-o folosească și altcineva?</h2>
+  <p class="lede">Primul text dintr-o funcție, între trei ghilimele, se numește <b>docstring</b>. Este ce citește un coleg care deschide fișierul și vrea să știe ce face funcția și când s-o folosească. Mai întâi, alege descrierea cea mai utilă pentru <code>rata_conversie</code>.</p>
+  <div class="ex" data-tip="alegere" data-id="a4-docstring-alegere">
+<script type="application/json">
+{"titlu":"Care descriere îi folosește unui coleg?","variante":["Calculează rata.","Comenzi la 100 de vizite pentru un canal, opțional pe o lună. Fără lună, se folosesc toate lunile.","Filtrează canalul, adună comenzile și vizitele, împarte și înmulțește cu 100."],"corect":1,"explicatie":"Spune ce întoarce funcția și ce se întâmplă fără lună: exact ce îi trebuie unui coleg ca s-o folosească.","feedback":{"0":"Prea scurt: care rată, în ce unitate, pentru ce?","2":"Spune cum lucrează funcția, nu când o folosești. Colegul vrea să afle ce primește și ce întoarce."}}
+</script></div>
+  <p class="lede">Acum scrie câte un docstring pentru fiecare dintre cele trei funcții. Măcar o propoziție fiecare, în cuvintele tale: ce întoarce funcția și când o folosești.</p>
+  <div class="ex" data-tip="docstring" data-id="a4-docstring">
+<script type="application/json">
+{"titlu":"Docstring-urile funcțiilor tale","enunt":"Textul tău va apărea în funcții și în fișierul camara.py.","functii":[{"nume":"rezultat_lunar","semnatura":"def rezultat_lunar(df, luna):","indiciu":"Ce întoarce funcția și pentru ce lună?"},{"nume":"venit_pe_canal","semnatura":"def venit_pe_canal(df, luna):","indiciu":"Ce întoarce funcția și în ce ordine?"},{"nume":"rata_conversie","semnatura":"def rata_conversie(df, canal, luna=None):","indiciu":"Ce măsoară rata și ce se întâmplă fără lună?"}]}
+</script></div>
+  <p class="lede dupa">Textul tău apare acum în funcțiile din ecranele de mai înainte și va fi în camara.py. Funcția ar merge și fără el, dar cu el o poate folosi altcineva.</p>
+</section>
+
+<!-- Actul 5: Grafice -->
+<section class="screen" data-id="a5-potrivire" data-act="5" data-act-nume="Grafice" data-title="Ce grafic pentru ce întrebare" hidden>
+  <p class="eyebrow">Actul 5 · Grafice</p>
+  <h2>Fiecare întrebare cere alt grafic</h2>
+  <p class="lede">Un grafic bun răspunde la o întrebare. Potrivește fiecare întrebare despre Cămară cu tipul de grafic care i se potrivește. Unul din tipuri rămâne nefolosit.</p>
+  <div class="ex" data-tip="potrivire" data-id="a5-potrivire">
+<script type="application/json">
+{"titlu":"Potrivește întrebarea cu graficul","stanga":["Care canal a adus cel mai mare venit în noiembrie?","Cum au evoluat comenzile săptămână de săptămână?","Cresc comenzile odată cu bugetul de marketing?"],"dreapta":["Linie","Dispersie","Bare","Plăcintă"],"potriviri":[2,0,1]}
+</script></div>
+  <p class="lede dupa">Bare pentru a compara categorii, linie pentru timp, dispersie pentru legătura dintre două numere. Plăcinta se potrivește rar, pentru că ochiul compară greu unghiuri.</p>
+</section>
+
+<section class="screen" data-id="a5-gol-bare" data-act="5" data-act-nume="Grafice" data-title="Primul grafic cu bare" hidden>
+  <h2>Un grafic cu bare, din două liste</h2>
+  <p class="lede">Pe axa orizontală stau etichetele (numele canalelor), iar înălțimile sunt venitul. În variabila <code>venit</code> ai deja venitul din noiembrie, pe canale. Completează <code>ax.bar</code>: întâi etichetele, apoi înălțimile.</p>
+  <div class="ex" data-tip="gol" data-id="a5-gol-bare-completare">
+<script type="application/json">
+{"titlu":"Completează apelul","cod":"fig, ax = plt.subplots()\nax.bar(___, ___)","piese":["venit.index","venit.values","df"],"goluri":[{"acceptate":["venit.index"]},{"acceptate":["venit.values"]}]}
+</script></div>
+  <div class="ex" data-tip="cod" data-id="a5-gol-bare">
+<script type="application/json">
+{"titlu":"Rulează graficul","enunt":"Rândurile de la început pregătesc venitul din noiembrie. Apasă Rulează.","cod":"import pandas as pd\nimport matplotlib.pyplot as plt\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\nvenit = df[df[\"luna\"] == \"noiembrie\"].groupby(\"canal\")[\"venit\"].sum().sort_values(ascending=False)\n\nfig, ax = plt.subplots()\nax.bar(venit.index, venit.values)","explicatie":"Patru bare, câte una pe canal, de la Căutare la Direct."}
+</script></div>
+  <p class="lede dupa">Eticheta merge pe orizontală, înălțimea pe verticală. Funcția <code>grafic_canale</code>, pe care o scrii la sfârșitul acestui act, va face exact asta pentru orice lună.</p>
+</section>
+
+<section class="screen" data-id="a5-axa" data-act="5" data-act-nume="Grafice" data-title="Axa care minte" hidden>
+  <h2>Un grafic poate minți fără nicio cifră greșită</h2>
+  <p class="lede">Ai văzut în Lecția 1 ce face o axă care nu pornește de la zero. Venitul din noiembrie pe canale este 37.350, 30.030, 21.285 și 20.460 lei. Rulează graficul cu axa începând de la 20.000 și privește Direct.</p>
+  <div class="ex" data-tip="cod" data-id="a5-axa-problema">
+<script type="application/json">
+{"titlu":"Axa de la 20.000","enunt":"Aceleași date, cu axa verticală tăiată jos.","cod":"import pandas as pd\nimport matplotlib.pyplot as plt\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\nvenit = df[df[\"luna\"] == \"noiembrie\"].groupby(\"canal\")[\"venit\"].sum().sort_values(ascending=False)\n\nfig, ax = plt.subplots()\nax.bar(venit.index, venit.values)\nax.set_ylim(20000)","explicatie":"Direct arată aproape de zero, iar Căutare pare de aproape 38 de ori mai mare. În realitate, diferența este de 1,8 ori."}
+</script></div>
+  <p class="lede">Barele își arată valoarea prin înălțime, deci axa trebuie să înceapă de la zero. Completează limita de jos, apoi rulează graficul corectat.</p>
+  <div class="ex" data-tip="gol" data-id="a5-axa-completare">
+<script type="application/json">
+{"titlu":"Pune limita de jos a axei","cod":"ax.set_ylim(___)","piese":["0","20000","35000"],"goluri":[{"acceptate":["0"]}]}
+</script></div>
+  <div class="ex" data-tip="cod" data-id="a5-axa">
+<script type="application/json">
+{"titlu":"Rulează graficul corectat","enunt":"Aceleași bare, cu axa de la zero.","cod":"import pandas as pd\nimport matplotlib.pyplot as plt\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\nvenit = df[df[\"luna\"] == \"noiembrie\"].groupby(\"canal\")[\"venit\"].sum().sort_values(ascending=False)\n\nfig, ax = plt.subplots()\nax.bar(venit.index, venit.values)\nax.set_ylim(0)","explicatie":"Acum înălțimile sunt proporționale cu venitul: Căutare are puțin sub dublul lui Direct."}
+</script></div>
+  <p class="lede dupa">Graficul acesta spune adevărul: Direct are puțin peste jumătate din venitul lui Căutare, nu o fărâmă. Funcția ta de grafic va avea de acum <code>ax.set_ylim(bottom=0)</code> în ea.</p>
+</section>
+
+<section class="screen" data-id="a5-f4" data-act="5" data-act-nume="Grafice" data-title="Funcția grafic_canale" hidden>
+  <h2>A patra funcție: graficul canalelor</h2>
+  <p class="lede">Pune cap la cap ce ai învățat. Funcția primește tabelul și o lună și întoarce un grafic cu bare: venitul pe canal, cu axa de la zero, cu titlul care conține luna și cu axa verticală numită „Venit (lei)”. Dacă primește o cale de fișier, salvează graficul acolo. Folosește funcția <code>venit_pe_canal</code> din ecranele dinainte.</p>
+  <div class="ex" data-tip="functie" data-id="a5-f4">
+<script type="application/json">
+{"titlu":"grafic_canale","enunt":"Scrie corpul funcției, apoi apasă „Rulează testele”. Graficul apare sub teste.","functie":"grafic_canale","semnatura":"def grafic_canale(df, luna, cale=None):","doc":"Grafic cu bare: venitul pe canal într-o lună.","indicii":["Începe cu venit = venit_pe_canal(df, luna) și cu fig, ax = plt.subplots(). Funcția venit_pe_canal trebuie să fi trecut mai devreme testele.","Desenează barele cu ax.bar(venit.index, venit.values). Apoi limita de jos: ax.set_ylim(bottom=0). Titlul cu luna, într-un f-string, prin ax.set_title, iar axa verticală prin ax.set_ylabel(\"Venit (lei)\").","La final salvezi doar dacă ai primit o cale: if cale is not None: fig.savefig(___). Ultima linie este return fig."],"explicatie":"Patru bare, axa de la zero, titlu și etichetă: graficul poate fi dat mai departe."}
+</script></div>
+  <p class="lede dupa">Patru funcții scrise de tine trec toate testele. Ele ajung în fișierul camara.py de pe calculatorul tău.</p>
 </section>
 
 </main>

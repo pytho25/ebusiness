@@ -19,6 +19,12 @@ ECRANE_1 = [
     "a3-coloana", "a3-celula", "a3-selectie", "a3-gol-filtru", "a3-gol-coloana", "a3-constructor",
 ]
 
+ECRANE_2 = [
+    "a4-anatomie", "a4-ordine", "a4-greseala", "a4-f1", "a4-f2", "a4-f3", "a4-docstring",
+    "a5-potrivire", "a5-gol-bare", "a5-axa", "a5-f4",
+]
+ECRANE = ECRANE_1 + ECRANE_2
+
 
 def ecran_vizibil(page):
     return page.evaluate(
@@ -855,12 +861,22 @@ def test_ecranele_exista_in_ordine(page, site):
     acte = page.evaluate(
         "[...document.querySelectorAll('main .screen')].map(s => [s.dataset.id, s.dataset.act, s.dataset.actNume])"
     )
-    assert [a[0] for a in acte[: len(ECRANE_1)]] == ECRANE_1
-    nume_act = {"0": "Deschidere", "1": "Valori", "2": "Decizii și repetiții", "3": "Tabelul"}
-    prefix = {"d": "0", "a1": "1", "a2": "2", "a3": "3"}
-    for id_, act, nume in acte[: len(ECRANE_1)]:
+    assert [a[0] for a in acte[: len(ECRANE)]] == ECRANE
+    nume_act = {
+        "0": "Deschidere", "1": "Valori", "2": "Decizii și repetiții", "3": "Tabelul",
+        "4": "Funcții", "5": "Grafice",
+    }
+    prefix = {"d": "0", "a1": "1", "a2": "2", "a3": "3", "a4": "4", "a5": "5"}
+    for id_, act, nume in acte[: len(ECRANE)]:
         assert act == prefix[id_.split("-")[0]], id_
         assert nume == nume_act[act], id_
+
+
+DOCSTRINGURI = {
+    "rezultat_lunar": "Rezultatul unei luni: contribuția ei minus costurile fixe, rotunjit la 2 zecimale.",
+    "venit_pe_canal": "Venitul fiecărui canal într-o lună, sortat de la cel mai mare la cel mai mic.",
+    "rata_conversie": "Câte comenzi vin la 100 de vizite pentru un canal, pe o lună sau pe toate.",
+}
 
 
 def _rezolva(ex):
@@ -896,6 +912,26 @@ def _rezolva(ex):
         ex.locator(".ex-ruleaza").click()
     elif tip == "cod":
         ex.locator(".ex-ruleaza").click()
+    elif tip == "ordine":
+        dorit = [cfg["linii"][k] for k in cfg["acceptate"][0]]
+        for pos, text in enumerate(dorit):
+            curente = ex.locator(".linie").all_text_contents()
+            if curente[pos] != text:
+                ex.locator(f".linie[data-k='{curente.index(text)}']").click()
+                ex.locator(f".linie[data-k='{pos}']").click()
+        ex.locator(".ex-verifica").click()
+    elif tip == "potrivire":
+        for i, j in enumerate(cfg["potriviri"]):
+            ex.locator(f".p-stanga[data-i='{i}']").click()
+            ex.locator(f".p-dreapta[data-i='{j}']").click()
+        ex.locator(".ex-verifica").click()
+    elif tip == "functie":
+        ex.locator("textarea.ex-editor").fill(corp_solutie(cfg["functie"]))
+        ex.locator(".ex-ruleaza").click()
+    elif tip == "docstring":
+        for f in cfg["functii"]:
+            ex.locator(f"textarea[data-nume='{f['nume']}']").fill(DOCSTRINGURI[f["nume"]])
+        ex.locator(".ex-verifica").click()
     else:
         raise AssertionError(f"tip neacoperit: {tip}")
     expect(ex).to_have_class(re.compile(r"\brezolvat\b"))
@@ -930,7 +966,7 @@ def test_fiecare_ecran_de_exercitiu_are_cel_putin_unul(page, site):
         "[...document.querySelectorAll('main .screen')].map(s => s.querySelectorAll('.ex[data-tip]').length)"
     )
     assert nr[0] == 0  # d-rol
-    assert all(n >= 1 for n in nr[1 : len(ECRANE_1)])
+    assert all(n >= 1 for n in nr[1 : len(ECRANE)])
 
 
 def test_cod_stricat_dupa_trecere_si_nerulat_nu_rupe_camara(page, pagina_python):
@@ -965,3 +1001,93 @@ def test_cod_stricat_dupa_trecere_si_nerulat_nu_rupe_camara(page, pagina_python)
     r = ruleaza_testele(page, camara, "venit_pe_canal")
     assert all("SyntaxError" not in t["mesaj"] for t in r["teste"])
     assert all("nu este terminată" in t["mesaj"] for t in r["teste"])
+
+
+# ---------- Lectia 2: actele 4 si 5 ----------
+
+
+def _porneste_de_la(page, site, ecran):
+    """Deschide pagina curata, direct pe un ecran, fara a parcurge ecranele dinainte."""
+    page.goto(site)
+    page.evaluate("localStorage.clear()")
+    page.evaluate("(e) => localStorage.setItem('lectia2.v1', JSON.stringify({ecran: e}))", ecran)
+    page.reload()
+    page.set_default_timeout(TIMP_PYTHON)
+    assert ecran_vizibil(page) == [ecran]
+
+
+def test_actele_4_5_se_pot_parcurge(page, site):
+    erori = []
+    page.on("pageerror", lambda e: erori.append(str(e)))
+    _porneste_de_la(page, site, ECRANE_2[0])
+    for id_ in ECRANE_2:
+        assert ecran_vizibil(page) == [id_]
+        ecran = page.locator(f"main .screen[data-id='{id_}']")
+        exercitii = ecran.locator(".ex[data-tip]")
+        assert exercitii.count() >= 1
+        for i in range(exercitii.count()):
+            _rezolva(exercitii.nth(i))
+        expect(ecran.locator(".dupa")).to_be_visible()
+        if id_ == "a4-f1":
+            expect(ecran.locator(".ex-test.ok")).to_have_count(3)
+        if id_ in ("a5-gol-bare", "a5-axa"):
+            expect(ecran.locator(".ex-imagini img").last).to_be_visible()
+        if id_ != ECRANE_2[-1]:
+            page.click("#bInainte")
+    stare = page.evaluate("window.lectia2.stare.ia('functii')")
+    for nume in ("rezultat_lunar", "venit_pe_canal", "rata_conversie", "grafic_canale"):
+        assert stare[nume]["trecut"] is True, nume
+    # docstring-urile studentului sunt in stare si in camara.py compus
+    for nume, text in DOCSTRINGURI.items():
+        assert stare[nume]["doc"] == text
+    sablon = SABLON.read_text(encoding="utf-8")
+    camara = in_pagina(
+        page,
+        "const m = await import('/assets/js/camara.js');"
+        "return m.compuneCamara(a.sablon, window.lectia2.stare.ia('functii'), {doarTrecute: true});",
+        {"sablon": sablon},
+    )
+    for text in DOCSTRINGURI.values():
+        assert f'"""{text}"""' in camara
+    # dupa reincarcare, editorul arata docstring-ul studentului, nu pe cel din sablon
+    page.reload()
+    page.keyboard.press("Home")
+    for _ in range(ECRANE.index("a4-f3")):
+        page.keyboard.press("ArrowRight")
+    assert ecran_vizibil(page) == ["a4-f3"]
+    expect(page.locator("[data-id='a4-f3'] .ex-semnatura")).to_contain_text(DOCSTRINGURI["rata_conversie"])
+    assert erori == []
+
+
+def test_capcana_mediei_arata_mesajul_testului(page, site):
+    _porneste_de_la(page, site, "a4-f3")
+    ex = page.locator("main .screen[data-id='a4-f3'] .ex[data-tip='functie']")
+    ex.locator("textarea.ex-editor").fill(
+        'canale = sorted(df["canal"].unique())\n'
+        "if canal not in canale:\n"
+        "    raise ValueError(f\"Canal necunoscut: {canal!r}. Canale valide: {', '.join(canale)}\")\n"
+        'selectie = df[df["canal"] == canal]\n'
+        "if luna is not None:\n"
+        '    selectie = selectie[selectie["luna"] == luna]\n'
+        'return round((selectie["comenzi"] / selectie["vizite"] * 100).mean(), 2)'
+    )
+    ex.locator(".ex-ruleaza").click()
+    picat = ex.locator(".ex-test.bad")
+    expect(picat).to_have_count(1)
+    expect(picat).to_contain_text("nu media ratelor")
+    expect(ex.locator(".ex-mesaj-test")).to_be_visible()
+    assert ex.locator(".ex-mesaj-test").inner_text().strip() != ""
+    assert rezolvat(page, "a4-f3") is None
+    # al doilea indiciu numeste capcana
+    ex.locator(".ex-indiciu").click()
+    ex.locator(".ex-indiciu").click()
+    expect(ex.locator(".ex-indicii li").nth(1)).to_contain_text("totaluri")
+
+
+def test_docstring_gol_nu_se_accepta(page, site):
+    _porneste_de_la(page, site, "a4-docstring")
+    ex = page.locator("main .screen[data-id='a4-docstring'] .ex[data-tip='docstring']")
+    ex.locator(".ex-verifica").click()
+    expect(ex.locator(".ex-fb")).to_contain_text("docstring")
+    assert rezolvat(page, ex.get_attribute("data-id")) is None
+    assert page.evaluate("window.lectia2.stare.ia('functii')") is None

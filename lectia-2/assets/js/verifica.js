@@ -98,6 +98,17 @@ export function verificaCod(config, rezultat) {
   return { corect: false, detalii: "diferit" };
 }
 
+// Cel putin atatea caractere (dupa taierea spatiilor) ca un docstring sa nu fie gol sau un singur cuvant.
+export const DOCSTRING_MIN = 10;
+
+// valori: { nume: text }. detalii = numele functiilor al caror docstring e gol sau prea scurt.
+export function verificaDocstring(config, valori) {
+  const detalii = config.functii
+    .map((f) => f.nume)
+    .filter((n) => String((valori && valori[n]) ?? "").trim().length < DOCSTRING_MIN);
+  return { corect: detalii.length === 0, detalii };
+}
+
 // Constructorul implicit: trei liste si o linie pandas de grupare. config.liste si config.sablon
 // le pot inlocui (de exemplu un filtru dupa canal si luna).
 export const CONSTRUCTOR_IMPLICIT = {

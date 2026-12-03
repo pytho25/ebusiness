@@ -13,6 +13,7 @@ import {
   listeConstructor,
   liniaConstructor,
   verificaConstructor,
+  verificaDocstring,
 } from "./verifica.js";
 import { compuneCamara, NUME_FUNCTII, scheletul } from "./camara.js";
 
@@ -774,8 +775,24 @@ function monteazaFunctie(corp, config, ctx) {
   const citeste = () => ctx.stare?.ia("functii", {}) || {};
   const salvat = citeste()[nume];
   const schelet = scheletul(nume).trim();
+  // punctul de plecare al editorului: corpul dat in config.start (parte din functie deja scrisa), altfel scheletul
+  const start = typeof config.start === "string" && config.start.trim() !== "" ? config.start : schelet;
   if (config.enunt) corp.append(el("p", "ex-intrebare", config.enunt));
-  corp.append(codBloc(`${config.semnatura || `def ${nume}(...):`}${config.doc ? `\n    """${config.doc}"""` : ""}`, "ex-cod ex-semnatura"));
+  // docstring-ul aratat: cel scris de student (din stare), altfel cel din config
+  const docul = () => {
+    const d = citeste()[nume]?.doc;
+    return typeof d === "string" && d.trim() !== "" ? d.trim() : config.doc || "";
+  };
+  const semnatura = codBloc("", "ex-cod ex-semnatura");
+  const deseneazaSemnatura = () => {
+    const d = docul();
+    semnatura.textContent = `${config.semnatura || `def ${nume}(...):`}${d ? `\n    """${d.replace(/\n/g, "\n    ")}"""` : ""}`;
+  };
+  deseneazaSemnatura();
+  corp.append(semnatura);
+  ctx.stare?.laSchimbare((cheie) => {
+    if (cheie === "functii" || cheie === null) deseneazaSemnatura();
+  });
   const editor = el("textarea", "ex-editor", null, {
     spellcheck: "false",
     autocapitalize: "off",
@@ -783,15 +800,16 @@ function monteazaFunctie(corp, config, ctx) {
     rows: "8",
     "aria-label": `Corpul funcției ${nume}`,
   });
-  editor.value = salvat && typeof salvat.corp === "string" ? salvat.corp : schelet;
+  editor.value = salvat && typeof salvat.corp === "string" ? salvat.corp : start;
 
+  // docstring-ul din stare ramane neatins: il scrie studentul in exercitiul de docstring
   const salveaza = (trecut) => {
     if (!ctx.stare) return;
     const fiecare = citeste();
     const vechi = fiecare[nume] || {};
     ctx.stare.pune("functii", {
       ...fiecare,
-      [nume]: { corp: editor.value, doc: config.doc ?? vechi.doc ?? "", trecut: trecut ?? vechi.trecut === true },
+      [nume]: { corp: editor.value, doc: vechi.doc ?? "", trecut: trecut ?? vechi.trecut === true },
     });
   };
   // orice modificare nerulata este necontrolata: trecut devine false, ca camara.py sa ramana importabil
@@ -813,7 +831,8 @@ function monteazaFunctie(corp, config, ctx) {
         fb("Nu am putut citi șablonul camara.py. Încearcă din nou.", "bad");
         return;
       }
-      const functii = { ...citeste(), [nume]: { corp: editor.value, trecut: true } };
+      const fiecare = citeste();
+      const functii = { ...fiecare, [nume]: { ...fiecare[nume], corp: editor.value, trecut: true } };
       const r = await ctx.python.testeaza(compuneCamara(sablon, functii, { doarTrecute: true }), nume);
       teste.textContent = "";
       for (const t of r.teste) {
@@ -846,7 +865,7 @@ function monteazaFunctie(corp, config, ctx) {
   );
   const readu = buton("btn ghost ex-readu", "Readu scheletul");
   readu.addEventListener("click", () => {
-    editor.value = schelet;
+    editor.value = start;
     salveaza(false);
   });
   rand.append(readu);
@@ -878,6 +897,61 @@ function monteazaFunctie(corp, config, ctx) {
   if (ctx.deja) corect();
 }
 
+// ---------- docstring ----------
+
+// Cate un camp de text pentru fiecare functie; textul valid ajunge in functii[nume].doc
+// (de acolo il iau compuneCamara si editoarele de functii). Un docstring gol nu se accepta.
+function monteazaDocstring(corp, config, ctx) {
+  if (!Array.isArray(config.functii) || config.functii.length === 0 || config.functii.some((f) => !NUME_FUNCTII.includes(f?.nume))) {
+    throw new Error("docstring: lista de functii lipseste sau are nume necunoscute");
+  }
+  const citeste = () => ctx.stare?.ia("functii", {}) || {};
+  if (config.enunt) corp.append(el("p", "ex-intrebare", config.enunt));
+  const campuri = {};
+  for (const f of config.functii) {
+    const rand = el("label", "ex-doc");
+    rand.append(el("span", "label", f.semnatura || `def ${f.nume}(...):`));
+    const camp = el("textarea", "ex-editor ex-doc-camp", null, {
+      rows: "2",
+      spellcheck: "false",
+      "data-nume": f.nume,
+      "aria-label": `Docstring-ul funcției ${f.nume}`,
+    });
+    if (f.indiciu) camp.setAttribute("placeholder", f.indiciu);
+    const salvat = citeste()[f.nume]?.doc;
+    camp.value = typeof salvat === "string" ? salvat : "";
+    camp.addEventListener("input", () => camp.removeAttribute("aria-invalid"));
+    campuri[f.nume] = camp;
+    rand.append(camp);
+    corp.append(rand);
+  }
+  const valori = () => Object.fromEntries(Object.entries(campuri).map(([n, c]) => [n, c.value]));
+  const salveaza = () => {
+    if (!ctx.stare) return;
+    const fiecare = citeste();
+    const nou = { ...fiecare };
+    for (const [n, c] of Object.entries(campuri)) nou[n] = { ...fiecare[n], doc: c.value.trim() };
+    ctx.stare.pune("functii", nou);
+  };
+  const corect = () => fb("Corect. Docstring-urile sunt salvate și apar în funcțiile tale.", "ok");
+  butonVerifica(corp, () => {
+    const r = verificaDocstring(config, valori());
+    for (const [n, c] of Object.entries(campuri)) {
+      if (r.detalii.includes(n)) c.setAttribute("aria-invalid", "true");
+      else c.removeAttribute("aria-invalid");
+    }
+    if (!r.corect) {
+      fb(`Scrie un docstring pentru fiecare funcție, măcar o propoziție. Îi lipsește: ${r.detalii.join(", ")}.`, "bad");
+      return;
+    }
+    salveaza();
+    corect();
+    ctx.rezolva();
+  });
+  const fb = feedback(corp);
+  if (ctx.deja) corect();
+}
+
 inregistreaza("alegere", monteazaAlegere);
 inregistreaza("cosuri", monteazaCosuri);
 inregistreaza("ordine", monteazaOrdine);
@@ -890,6 +964,7 @@ inregistreaza("copiere", monteazaCopiere);
 inregistreaza("cod", monteazaCod);
 inregistreaza("constructor", monteazaConstructor);
 inregistreaza("functie", monteazaFunctie);
+inregistreaza("docstring", monteazaDocstring);
 
 // ---------- montare ----------
 

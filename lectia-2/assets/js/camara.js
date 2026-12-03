@@ -32,12 +32,13 @@ function comentariu(text) {
 }
 
 // Docstring-ul studentului, cu sau fara ghilimele in jur. Trei ghilimele in text devin trei
-// apostrofuri; un text care se termina cu ghilimele sau cu backslash primeste un spatiu la coada.
+// apostrofuri; backslash-ul se dubleaza (un "\U" sau "\N" scris de student ar rupe fisierul);
+// un text care se termina cu ghilimele primeste un spatiu la coada.
 function docstring(text) {
   let t = String(text).trim();
   if (t.length >= 6 && t.startsWith('"""') && t.endsWith('"""')) t = t.slice(3, -3);
-  t = t.replaceAll('"""', "'''");
-  if (/["\\]$/.test(t)) t += " ";
+  t = t.replaceAll("\\", "\\\\").replaceAll('"""', "'''");
+  if (/"$/.test(t)) t += " ";
   return indenteaza(`"""${t}"""`);
 }
 

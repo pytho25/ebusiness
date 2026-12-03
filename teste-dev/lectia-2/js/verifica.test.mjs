@@ -11,6 +11,7 @@ import {
   verificaCod,
   liniaConstructor,
   verificaConstructor,
+  verificaDocstring,
 } from "../../../lectia-2/assets/js/verifica.js";
 
 test("verificaAlegere: varianta corecta si una gresita", () => {
@@ -159,6 +160,15 @@ test("verificaConstructor: alegerile gresite sau lipsa apar in detalii", () => {
   const c = { corect: { grupeaza: "luna", coloana: "contributie", operatie: "sum" } };
   assert.deepEqual(verificaConstructor(c, { grupeaza: "luna", coloana: "contributie", operatie: "sum" }), { corect: true, detalii: [] });
   assert.deepEqual(verificaConstructor(c, { grupeaza: "luna", coloana: "venit" }), { corect: false, detalii: ["coloana", "operatie"] });
+});
+
+test("verificaDocstring: un docstring gol, de spatii sau prea scurt nu se accepta", () => {
+  const c = { functii: [{ nume: "a" }, { nume: "b" }, { nume: "c" }] };
+  const bun = "Descrie ce face functia.";
+  assert.deepEqual(verificaDocstring(c, { a: bun, b: bun, c: bun }), { corect: true, detalii: [] });
+  assert.deepEqual(verificaDocstring(c, { a: bun, b: "", c: "   \n  " }), { corect: false, detalii: ["b", "c"] });
+  assert.deepEqual(verificaDocstring(c, { a: bun, b: "scurt" }), { corect: false, detalii: ["b", "c"] });
+  assert.deepEqual(verificaDocstring(c, { a: bun, b: bun, c: "   x   " }), { corect: false, detalii: ["c"] });
 });
 
 test("verificaConstructor: fara corect, e destul ca toate listele sa fie alese", () => {
