@@ -94,10 +94,19 @@ def _modul_impacheteaza():
 
 
 def test_pachet_zip_este_la_zi(tmp_path):
+    # Se compara continutul, nu octetii arhivei: iesirea deflate difera intre versiuni de zlib.
     modul = _modul_impacheteaza()
     proaspat = tmp_path / "pachet.zip"
     modul.scrie_zip(proaspat)
-    assert ZIP.read_bytes() == proaspat.read_bytes(), "lectia-2/pachet.zip este depasit: ruleaza scripts/impacheteaza.py"
+    with zipfile.ZipFile(ZIP) as z1, zipfile.ZipFile(proaspat) as z2:
+        i1, i2 = z1.infolist(), z2.infolist()
+        assert [i.filename for i in i1] == [i.filename for i in i2], (
+            "lectia-2/pachet.zip este depasit (lista fisierelor): ruleaza scripts/impacheteaza.py"
+        )
+        for a, b in zip(i1, i2):
+            assert a.date_time == b.date_time, a.filename
+            assert a.external_attr == b.external_attr, a.filename
+            assert z1.read(a) == z2.read(b), f"{a.filename} din pachet.zip este depasit: ruleaza scripts/impacheteaza.py"
     assert (PACHET / "continut.json").read_text(encoding="utf-8") == modul.text_continut(), (
         "lectia-2/pachet/continut.json este depasit: ruleaza scripts/impacheteaza.py"
     )
@@ -124,22 +133,23 @@ def test_folderul_publicat_nu_are_fisiere_de_dezvoltare():
     assert (LECTIA / "assets" / "js" / "package.json").is_file()
 
 
-def test_dimensiunea_folderului_este_raportata():
+def test_dimensiunea_folderului_este_raportata(raport_publicare):
     def mb(radacina):
         return sum(p.stat().st_size for p in radacina.rglob("*") if p.is_file()) / (1024 * 1024)
 
     total = mb(LECTIA)
     python = mb(LECTIA / "assets" / "python")
     raport = f"lectia-2: {total:.1f} MB, din care assets/python: {python:.1f} MB (limita {LIMITA_MB} MB)"
+    raport_publicare.append(raport)
     print(raport)
     assert total <= LIMITA_MB, raport
-    assert python > 0, raport
+    assert 20 <= python <= 60, raport
 
 
 def test_publicare_md_nu_intra_in_arhiva_si_are_continutul_cerut():
     text = (LECTIA / "PUBLICARE.md").read_text(encoding="utf-8")
     for cerut in ("scripts/impacheteaza.py", "AddType application/wasm .wasm", "AddType text/javascript .mjs",
-                  "curl -I", "public-main", ".cpanel.yml", "120", "node --test", "pytest"):
+                  "curl -I", "public-main", ".cpanel.yml", "120 de secunde", "node --test", "pytest"):
         assert cerut in text, cerut
     assert "\u2014" not in text and "\u2013" not in text
     with zipfile.ZipFile(ZIP) as z:

@@ -1231,6 +1231,25 @@ def test_mesajul_este_gata_la_click_si_se_copiaza_fara_retea(page, site):
     assert site + "pachet.zip" in page.evaluate("navigator.clipboard.readText()")
 
 
+def test_mesajul_se_reface_cand_se_schimba_functiile(page, site):
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    functii = _toate_trecute()
+    functii["rata_conversie"] = {"corp": "return None", "doc": "", "trecut": False}
+    _porneste_cu_functii(page, site, "p-predare", functii)
+    expect(page.locator("#pr-mesaj")).to_have_attribute("data-gata", "da")
+    nou = dict(functii)
+    nou["rata_conversie"] = {"corp": "# corp nou al studentului\nreturn 42", "doc": "Rata.", "trecut": True}
+    page.evaluate("(f) => window.lectia2.stare.pune('functii', f)", nou)
+    expect(page.locator("#pr-mesaj")).to_have_attribute("data-gata", "da")
+    page.locator("#pr-mesaj").click()
+    expect(page.locator("#pr-fb-mesaj")).to_contain_text("Copiat")
+    text = page.evaluate("navigator.clipboard.readText()")
+    linii = text.splitlines()
+    assert any(l.strip() == "# corp nou al studentului" for l in linii)
+    assert "rata_conversie" in text and "return 42" in text
+    assert not any("return 42" in l and l.lstrip().startswith("#") for l in linii)
+
+
 def test_arhiva_aduce_sablonul_o_singura_data(page, site):
     _porneste_cu_functii(page, site, "p-predare", _toate_trecute())
     expect(page.locator("#pr-mesaj")).to_have_attribute("data-gata", "da")

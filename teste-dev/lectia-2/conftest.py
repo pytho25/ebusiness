@@ -97,3 +97,18 @@ def folder_lucru(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     yield tmp_path
     _uita_module_lucru()
+
+
+@pytest.fixture
+def raport_publicare(request):
+    """Linii de raport pentru publicare: apar in rezumatul din terminal, si fara -s."""
+    linii = request.config.__dict__.setdefault("_raport_publicare", [])
+    return linii
+
+
+def pytest_terminal_summary(terminalreporter):
+    linii = terminalreporter.config.__dict__.get("_raport_publicare")
+    if linii:
+        terminalreporter.write_sep("-", "publicare")
+        for linie in linii:
+            terminalreporter.write_line(linie)

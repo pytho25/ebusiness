@@ -23,7 +23,7 @@ Mediul de dezvoltare `.venv-dev` (Python 3.12) se creează cu `uv venv --python 
 
 ## 2. Mărime
 
-Folderul `lectia-2/` are în jur de 30 MB, aproape tot în `assets/python` (distribuția Pyodide, comisă în git, cam 30 MB). Testul `test_dimensiunea_folderului_este_raportata` afișează cifrele exacte (`pytest -s`) și le pune în mesajul de eroare; pică peste 80 MB. Primul clone al depozitului și primul deploy sunt mai lente din cauza acestor fișiere.
+Folderul `lectia-2/` are în jur de 30 MB, aproape tot în `assets/python` (distribuția Pyodide, comisă în git, cam 30 MB). Testul `test_dimensiunea_folderului_este_raportata` afișează cifrele exacte în rezumatul din terminal (secțiunea „publicare”, fără `-s`) și le pune în mesajul de eroare; verifică și că `assets/python` are între 20 și 60 MB; pică peste 80 MB. Primul clone al depozitului și primul deploy sunt mai lente din cauza acestor fișiere.
 
 ## 3. Varianta A: Git din cPanel (ca la Lecția 1)
 
