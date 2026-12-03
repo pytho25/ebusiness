@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 import zipfile
@@ -21,13 +22,22 @@ def test_arhiva_contine_exact_pachetul():
     asteptat = sorted(
         p.relative_to(PACHET).as_posix()
         for p in PACHET.rglob("*")
-        if p.is_file() and "__pycache__" not in p.parts
-        and p.suffix != ".pyc" and p.name != ".DS_Store"
+        if p.is_file() and "__pycache__" not in p.parts and ".pytest_cache" not in p.parts
+        and p.suffix != ".pyc" and p.name != ".DS_Store" and p.name != "continut.json"
     )
     with zipfile.ZipFile(ZIP) as z:
         nume = z.namelist()
     assert nume == asteptat
     assert "AGENTS.md" in nume and "requirements.txt" in nume
+
+
+def test_continut_json_listeaza_fisierele_pachetului_fara_sine():
+    impacheteaza()
+    lista = json.loads((PACHET / "continut.json").read_text(encoding="utf-8"))
+    with zipfile.ZipFile(ZIP) as z:
+        assert lista == z.namelist()
+    assert "continut.json" not in lista
+    assert "camara_sablon.py" in lista and "date/camara_saptamanal.csv" in lista
 
 
 def test_arhiva_este_reproductibila():

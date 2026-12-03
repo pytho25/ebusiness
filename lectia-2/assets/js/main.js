@@ -2,6 +2,7 @@ import { creeazaStare } from "./stare.js";
 import { initNav } from "./nav.js";
 import { monteazaTot } from "./exercitii.js";
 import { creeazaPython } from "./python.js";
+import { initPredare } from "./predare.js";
 
 const TEXT_PYTHON = {
   neincarcat: "",
@@ -24,6 +25,7 @@ python.laSchimbare(arataStarePython);
 
 initNav(stare, python);
 monteazaTot(document, { stare, python });
+initPredare({ stare });
 
 // Pentru celelalte module si pentru probele din browser.
 window.lectia2 = { stare, python };

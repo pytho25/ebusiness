@@ -1113,3 +1113,154 @@ def test_editare_in_timpul_rularii_nu_marcheaza_textul_nou_ca_trecut(page, pagin
     salvat = page.evaluate("window.lectia2.stare.ia('functii').rezultat_lunar")
     assert salvat["corp"] == "return 1 +"
     assert salvat["trecut"] is False
+
+
+# ---------- Lectia 2: predarea ----------
+
+RADACINA_REPO = PAGINA.parent
+PYTHON_DEV = RADACINA_REPO / ".venv-dev" / "bin" / "python"
+SOLUTII_JSON = Path(__file__).resolve().parent / "js" / "camara_solutii.json"
+
+
+def _porneste_cu_functii(page, site, ecran, functii):
+    """Pagina curata, pe `ecran`, cu functiile date in stare (nume -> {corp, doc, trecut})."""
+    page.goto(site)
+    page.evaluate("localStorage.clear()")
+    page.evaluate(
+        "([e, f]) => localStorage.setItem('lectia2.v1', JSON.stringify({ecran: e, functii: f}))",
+        [ecran, functii],
+    )
+    page.reload()
+    assert ecran_vizibil(page) == [ecran]
+
+
+def _toate_trecute():
+    return json.loads(SOLUTII_JSON.read_text(encoding="utf-8"))
+
+
+def _descarca_si_dezarhiveaza(page, buton, tmp_path):
+    import zipfile
+
+    with page.expect_download() as d:
+        buton.click()
+    arhiva = tmp_path / "descarcat.zip"
+    d.value.save_as(arhiva)
+    assert d.value.suggested_filename == "camara-lectia-2.zip"
+    with zipfile.ZipFile(arhiva) as z:
+        assert z.testzip() is None
+        nume = z.namelist()
+        assert all(n.startswith("camara-lectia-2/") and "\\" not in n for n in nume)
+        z.extractall(tmp_path / "extras")
+    return nume, tmp_path / "extras" / "camara-lectia-2"
+
+
+def _ruleaza(cmd, cwd):
+    import subprocess
+
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+
+
+def test_arhiva_descarcata_trece_testele_local(page, site, tmp_path):
+    _porneste_cu_functii(page, site, "p-predare", _toate_trecute())
+    for n in ("rezultat_lunar", "venit_pe_canal", "rata_conversie", "grafic_canale"):
+        expect(page.locator(f"#pr-lista li[data-nume='{n}']")).to_have_attribute("data-stare", "terminata")
+    nume, folder = _descarca_si_dezarhiveaza(page, page.locator("#pr-arhiva"), tmp_path)
+    assert "camara-lectia-2/camara.py" in nume
+    assert "camara-lectia-2/camara_sablon.py" not in nume
+    assert "camara-lectia-2/continut.json" not in nume
+    assert (folder / "AGENTS.md").exists()
+    assert not (folder / "camara_sablon.py").exists()
+    r = _ruleaza([str(PYTHON_DEV), "-m", "pytest", "teste", "-q", "-p", "no:cacheprovider"], folder)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_arhiva_cu_o_functie_neterminata_se_importa(page, site, tmp_path):
+    functii = _toate_trecute()
+    functii["rata_conversie"] = {"corp": "return 1 +", "doc": "", "trecut": False}
+    _porneste_cu_functii(page, site, "p-predare", functii)
+    stari = page.evaluate(
+        "[...document.querySelectorAll('#pr-lista li')].map(li => [li.dataset.nume, li.dataset.stare])"
+    )
+    assert dict(stari) == {
+        "rezultat_lunar": "terminata", "venit_pe_canal": "terminata",
+        "rata_conversie": "neterminata", "grafic_canale": "terminata",
+    }
+    assert page.locator("#pr-lista .pr-gata").count() == 3
+    assert "✘" in page.locator("#pr-lista li[data-nume='rata_conversie']").inner_text()
+    _, folder = _descarca_si_dezarhiveaza(page, page.locator("#pr-arhiva"), tmp_path)
+    r = _ruleaza([str(PYTHON_DEV), "-c", "import camara"], folder)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "return 1 +" in (folder / "camara.py").read_text(encoding="utf-8")
+
+
+def test_mesajul_copiat_contine_functiile_studentului(page, site):
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    functii = _toate_trecute()
+    functii["rezultat_lunar"]["corp"] = "# corpul meu unic\n" + functii["rezultat_lunar"]["corp"]
+    functii["grafic_canale"] = {"corp": "return None", "doc": "", "trecut": False}
+    _porneste_cu_functii(page, site, "p-predare", functii)
+    page.locator("#pr-mesaj").click()
+    expect(page.locator("#pr-fb-mesaj")).to_contain_text("Copiat")
+    text = page.evaluate("navigator.clipboard.readText()")
+    assert site + "pachet.zip" in text
+    assert "# corpul meu unic" in text
+    assert "grafic_canale" in text and "neterminat" in text
+    assert "def rezultat_lunar" in text
+    assert text.index("descarcă") < text.index("camara.py") < text.index("requirements.txt") < text.index("testele")
+    assert page.locator("#pr-text").is_hidden()
+
+
+def test_mesajul_fara_clipboard_apare_intr_o_zona_selectabila(page, site):
+    _porneste_cu_functii(page, site, "p-predare", _toate_trecute())
+    page.evaluate("Object.defineProperty(navigator, 'clipboard', {value: undefined, configurable: true})")
+    page.locator("#pr-mesaj").click()
+    zona = page.locator("#pr-text")
+    expect(zona).to_be_visible()
+    assert site + "pachet.zip" in zona.input_value()
+    expect(page.locator("#pr-fb-mesaj")).to_contain_text("Ctrl+C")
+    # clipboard care refuza
+    page.evaluate(
+        "Object.defineProperty(navigator, 'clipboard', {value: {writeText: () => Promise.reject(new Error('refuzat'))}, configurable: true})"
+    )
+    page.evaluate("document.getElementById('pr-text').hidden = true")
+    page.locator("#pr-mesaj").click()
+    expect(zona).to_be_visible()
+
+
+def test_arhiva_nu_se_produce_cand_un_fisier_lipseste_iar_reincercarea_merge(page, site):
+    _porneste_cu_functii(page, site, "p-predare", _toate_trecute())
+    blocat = {"da": True}
+    page.route(
+        "**/pachet/date/camara_saptamanal.csv",
+        lambda route: route.abort() if blocat["da"] else route.continue_(),
+    )
+    descarcari = []
+    page.on("download", lambda d: descarcari.append(d))
+    page.locator("#pr-arhiva").click()
+    expect(page.locator("#pr-fb-arhiva")).to_contain_text("Nu s-au putut aduce")
+    assert descarcari == []
+    blocat["da"] = False
+    with page.expect_download():
+        page.locator("#pr-fb-arhiva button").click()
+    expect(page.locator("#pr-fb-arhiva")).to_contain_text("descărcată")
+    assert page.locator("#pr-arhiva").is_enabled()
+
+
+def test_butonul_din_meniu_apare_de_la_actul_4(page, site, tmp_path):
+    _porneste_cu_functii(page, site, "a3-constructor", _toate_trecute())
+    page.click("#tMeniu")
+    expect(page.locator("#bDescarca")).to_be_hidden()
+    page.click("#tMeniu")
+    page.click("#tCuprins")
+    page.locator("#cuprins button[data-id='a4-f1']").click()
+    page.click("#tMeniu")
+    expect(page.locator("#bDescarca")).to_be_visible()
+    nume, _ = _descarca_si_dezarhiveaza(page, page.locator("#bDescarca"), tmp_path)
+    assert "camara-lectia-2/camara.py" in nume
+
+
+def test_ecranul_pornire_are_pasii_de_copiat(page, site):
+    _porneste_cu_functii(page, site, "p-pornire", _toate_trecute())
+    ecran = page.locator("main .screen[data-id='p-pornire']")
+    assert ecran.locator(".ex[data-tip='copiere']").count() == 5
+    assert ecran.get_attribute("data-act") == "6"

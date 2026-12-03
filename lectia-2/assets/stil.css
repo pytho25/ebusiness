@@ -209,3 +209,17 @@ div.linie-cod.activa{background:var(--mark);color:#0E1A2B}
 code{font-family:var(--mono);font-size:.92em;background:var(--sunk);border-radius:.25rem;padding:0 .25em}
 .screen:has(.ex:not(.rezolvat)) .dupa{display:none}
 .dupa{border-left:3px solid var(--plus);padding-left:.8rem;color:var(--ink)}
+
+/* slide-ul de predare */
+.predare{display:flex;flex-direction:column;gap:.8rem;max-width:40rem}
+.pr-drum{display:flex;flex-direction:column;gap:.35rem;align-items:flex-start}
+.pr-sau{margin:0;color:var(--muted);font-weight:600}
+.pr-text{width:100%;font-family:var(--mono);font-size:.8rem;background:var(--sunk);border:1px solid var(--line);border-radius:.4rem;padding:.5rem;color:var(--ink)}
+.pr-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.3rem .8rem;max-width:40rem}
+.pr-lista li{display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+.pr-semn{font-weight:700}
+.pr-gata .pr-semn{color:var(--plus)}
+.pr-nu .pr-semn{color:var(--minus)}
+.pr-eticheta{font-size:.82rem;color:var(--muted)}
+#loc-descarcare{display:flex;flex-direction:column;gap:.3rem}
+#loc-descarcare .ex-fb{min-height:0;margin:0}

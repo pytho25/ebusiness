@@ -359,6 +359,60 @@
   <p class="lede dupa">Patru funcții scrise de tine trec toate testele. Ele ajung în fișierul camara.py de pe calculatorul tău.</p>
 </section>
 
+<!-- Predare -->
+<section class="screen" data-id="p-predare" data-act="6" data-act-nume="Predare" data-title="Ia-ți munca la Pi" hidden>
+  <p class="eyebrow">Predare</p>
+  <h2>Ia-ți munca la Pi</h2>
+  <p class="lede">Ai scris patru funcții. Acum le primește un agent. Alege unul dintre cele două drumuri: ajung în același folder.</p>
+  <div class="predare">
+    <div class="pr-drum">
+      <button class="btn" id="pr-arhiva" type="button">Descarcă arhiva mea</button>
+      <p class="small">camara-lectia-2.zip conține funcțiile tale, datele, testele și regulile pentru Pi.</p>
+      <p class="ex-fb" id="pr-fb-arhiva" role="status"></p>
+    </div>
+    <p class="pr-sau">sau</p>
+    <div class="pr-drum">
+      <button class="btn" id="pr-mesaj" type="button">Copiază mesajul pentru Pi</button>
+      <p class="small">Îl lipești în Pi, iar Pi își pregătește singur folderul.</p>
+      <p class="small" id="pr-nota-fisier" hidden>Drumul cu mesajul cere lecția deschisă de la adresa ei de pe web, nu dintr-un fișier de pe disc. Folosește arhiva sau deschide lecția de pe web.</p>
+      <p class="ex-fb" id="pr-fb-mesaj" role="status"></p>
+      <textarea id="pr-text" class="pr-text" rows="10" readonly hidden aria-label="Mesajul pentru Pi"></textarea>
+    </div>
+  </div>
+  <ul class="pr-lista" id="pr-lista" aria-label="Funcțiile tale"></ul>
+  <p class="small">O funcție neterminată pleacă sub formă de schelet, iar încercarea ta rămâne în comentarii, ca fișierul să funcționeze oricum.</p>
+</section>
+
+<section class="screen" data-id="p-pornire" data-act="6" data-act-nume="Predare" data-title="Pornește Pi în folder" hidden>
+  <h2>Pornește Pi în folderul tău</h2>
+  <p class="lede">Ai descărcat arhiva. Dezarhivează-o, deschide un terminal și copiază pe rând comenzile de mai jos, pe sistemul tău. Dacă ai folosit mesajul, Pi a făcut deja pașii aceștia și poți trece la <code>pi</code>.</p>
+  <p class="small">Dezarhivarea poate crea un folder camara-lectia-2 în interiorul altuia cu același nume. Folderul cu fișierul camara.py este cel în care intri. Dacă ai dezarhivat în altă parte decât în Descărcări, schimbă calea.</p>
+  <h3>macOS</h3>
+  <div class="ex" data-tip="copiere" data-id="p-pornire-mac-folder">
+<script type="application/json">
+{"titlu":"Intră în folder","text":"cd ~/Downloads/camara-lectia-2"}
+</script></div>
+  <div class="ex" data-tip="copiere" data-id="p-pornire-mac-mediu">
+<script type="application/json">
+{"titlu":"Creează mediul și instalează","text":"python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt"}
+</script></div>
+  <h3>Windows (PowerShell)</h3>
+  <div class="ex" data-tip="copiere" data-id="p-pornire-win-folder">
+<script type="application/json">
+{"titlu":"Intră în folder","text":"cd $HOME\\Downloads\\camara-lectia-2"}
+</script></div>
+  <div class="ex" data-tip="copiere" data-id="p-pornire-win-mediu">
+<script type="application/json">
+{"titlu":"Creează mediul și instalează","text":"py -m venv .venv; .venv\\Scripts\\Activate.ps1; pip install -r requirements.txt"}
+</script></div>
+  <h3>Apoi, pe ambele</h3>
+  <div class="ex" data-tip="copiere" data-id="p-pornire-pi">
+<script type="application/json">
+{"titlu":"Pornește Pi","text":"pi"}
+</script></div>
+  <p class="lede dupa">Pi citește AGENTS.md din folder și lucrează cu funcțiile tale din camara.py.</p>
+</section>
+
 </main>
 
 <footer class="nav">
