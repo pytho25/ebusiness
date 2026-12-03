@@ -29,22 +29,192 @@
 
 <main id="stage">
 
-<section class="screen" data-id="proba-1" data-act="0" data-act-nume="Probă" data-title="Ecran de probă 1">
-  <p class="eyebrow">Lecția 2 · Python</p>
-  <h1>Ecran de <mark>probă</mark> 1</h1>
-  <p class="lede">Înlocuit în Task 8.</p>
+<!-- Deschidere -->
+<section class="screen" data-id="d-rol" data-act="0" data-act-nume="Deschidere" data-title="Unde am rămas">
+  <p class="eyebrow">Lecția 2 · Python pentru Cămara</p>
+  <h1>Comenzile cresc, <mark>rezultatul scade</mark></h1>
+  <p class="lede">La Lecția 1 ați văzut la <b>Cămara de la Dunăre</b> comenzile urcând de la 553 în septembrie la 796 în noiembrie. Rezultatul lunii a coborât în același timp, de la <b>18.088 lei</b> la <b>6.758 lei</b>.</p>
+  <p class="lede">Azi nu mai numărăm cu mâna. Refacem același calcul <b>în cod</b>, ca să-l putem repeta pe orice tabel, oricât de mare. Limbajul se numește Python.</p>
+  <p class="small">Datele sunt fictive, ca la Lecția 1.</p>
 </section>
 
-<section class="screen" data-id="proba-2" data-act="0" data-act-nume="Probă" data-title="Ecran de probă 2" hidden>
-  <p class="eyebrow">Lecția 2 · Python</p>
-  <h2>Ecran de probă 2</h2>
-  <p class="lede">Înlocuit în Task 8.</p>
+<section class="screen" data-id="d-predictie" data-act="0" data-act-nume="Deschidere" data-title="Prima predicție" hidden>
+  <h2>Ghicește înainte să rulezi</h2>
+  <p class="lede">Cele trei rânduri de mai jos calculează rezultatul din septembrie: contribuția lunii minus costurile fixe. Citește-le de sus în jos, ca pe o rețetă.</p>
+  <div class="ex" data-tip="alegere" data-id="d-predictie">
+<script type="application/json">
+{"titlu":"Ce va afișa?","cod":"contributie = 28088\ncosturi_fixe = 10000\nprint(contributie - costuri_fixe)","variante":["38088","18088","28088","10000"],"corect":1,"predictie":true,"rezultat":"18088","explicatie":"Exact cifra din Lecția 1. Python a făcut scăderea, iar print a afișat-o.","feedback":{"0":"Aici s-au adunat numerele. Citește semnul dintre ele.","2":"Asta e valoarea primului rând. Ultimul rând face o operație cu ea.","3":"Asta e valoarea celui de-al doilea rând. Ce face ultimul rând cu ambele?"}}
+</script></div>
+  <p class="lede dupa">Ai citit cod și ai prezis rezultatul. Asta e jumătate din meserie.</p>
 </section>
 
-<section class="screen" data-id="proba-3" data-act="1" data-act-nume="Act 1" data-title="Ecran de probă 3" hidden>
-  <p class="eyebrow">Lecția 2 · Python</p>
-  <h2>Ecran de probă 3</h2>
-  <p class="lede">Înlocuit în Task 8.</p>
+<!-- Actul 1: Valori -->
+<section class="screen" data-id="a1-glisor" data-act="1" data-act-nume="Valori" data-title="Variabile" hidden>
+  <p class="eyebrow">Actul 1 · Valori</p>
+  <h2>O variabilă este o <mark>etichetă</mark> pe o valoare</h2>
+  <p class="lede">Prețul mediu al unei comenzi și numărul de comenzi sunt două numere. Le dai nume, iar al treilea rând le folosește. Săptămâna 1, canalul Căutare: 150 lei, 60 de comenzi. Mișcă glisoarele și urmărește rândul <code>venit</code>.</p>
+  <div class="ex" data-tip="glisor" data-id="a1-glisor">
+<script type="application/json">
+{"titlu":"Mișcă valorile","cod":"pret = {pret}\ncomenzi = {comenzi}\nvenit = pret * comenzi","glisoare":[{"nume":"pret","min":50,"max":300,"pas":10,"val":150},{"nume":"comenzi","min":10,"max":100,"pas":1,"val":60}],"rezultat":{"op":"*","argumente":["pret","comenzi"],"eticheta":"venit"}}
+</script></div>
+  <p class="lede dupa">Semnul <code>=</code> nu înseamnă „egal”, ci „pune această valoare sub această etichetă”. Rândul cu <code>venit</code> se recalculează de fiecare dată.</p>
+</section>
+
+<section class="screen" data-id="a1-cosuri" data-act="1" data-act-nume="Valori" data-title="Tipuri de valori" hidden>
+  <h2>Nu toate valorile sunt de același fel</h2>
+  <p class="lede">Un nume de canal e <b>text</b>. Numărul de comenzi e un număr întreg. Contribuția are zecimale. Un răspuns de tip da sau nu e <b>adevărat sau fals</b>. Python le numește <code>str</code>, <code>int</code>, <code>float</code> și <code>bool</code>, iar fiecare se comportă altfel. Textul se pune între ghilimele.</p>
+  <div class="ex" data-tip="cosuri" data-id="a1-cosuri">
+<script type="application/json">
+{"titlu":"Pune fiecare valoare din tabel în coșul ei","cosuri":[{"id":"text","nume":"Text"},{"id":"intreg","nume":"Număr întreg"},{"id":"zecimal","nume":"Număr cu zecimale"},{"id":"logic","nume":"Adevărat / fals"}],
+"cartonase":[{"text":"\"Email\"","cos":"text"},{"text":"553","cos":"intreg"},{"text":"4050.0","cos":"zecimal"},{"text":"True","cos":"logic"},{"text":"\"noiembrie\"","cos":"text"},{"text":"2380","cos":"intreg"}]}
+</script></div>
+  <p class="lede dupa">Ghilimelele schimbă totul: <code>553</code> este un număr, iar <code>"553"</code> ar fi doar text.</p>
+</section>
+
+<section class="screen" data-id="a1-lista" data-act="1" data-act-nume="Valori" data-title="Liste" hidden>
+  <h2>O listă ține mai multe valori la un loc</h2>
+  <p class="lede">Cele patru canale ale Cămării încap într-o singură variabilă. Fiecare element are un număr de ordine, iar <b>numărătoarea începe de la zero</b>.</p>
+  <pre class="ex-cod">canale = ["Căutare", "Reclame", "Email", "Direct"]</pre>
+  <div class="ex" data-tip="click" data-id="a1-lista">
+<script type="application/json">
+{"titlu":"Apasă pe canale[2]","stil":"lista","elemente":[{"text":"Căutare","tinta":"c0"},{"text":"Reclame","tinta":"c1"},{"text":"Email","tinta":"c2"},{"text":"Direct","tinta":"c3"}],"corect":"c2","feedback":"Nu acesta. Numărătoarea începe de la zero: primul element este canale[0]."}
+</script></div>
+  <p class="lede dupa">Primul element are numărul 0, al treilea are numărul 2. Cu <code>canale[2]</code> iei elementul de la poziția 2.</p>
+</section>
+
+<section class="screen" data-id="a1-dictionar" data-act="1" data-act-nume="Valori" data-title="Dicționare" hidden>
+  <h2>Un dicționar are etichete în loc de numere</h2>
+  <p class="lede">Pentru o lună întreagă, cifrele au nume: vizite, comenzi, venit. Un dicționar leagă fiecare <b>cheie</b> de o valoare. Aici, septembrie.</p>
+  <pre class="ex-cod">luna = {"vizite": 18860, "comenzi": 553, "venit": 85400}</pre>
+  <div class="ex" data-tip="click" data-id="a1-dictionar">
+<script type="application/json">
+{"titlu":"Apasă pe luna[\"comenzi\"]","stil":"lista","elemente":[{"text":"\"vizite\": 18860","tinta":"vizite"},{"text":"\"comenzi\": 553","tinta":"comenzi"},{"text":"\"venit\": 85400","tinta":"venit"}],"corect":"comenzi","feedback":"Nu acesta. Între paranteze drepte scrii cheia pe care o cauți."}
+</script></div>
+  <p class="lede dupa">Cu <code>luna["comenzi"]</code> primești 553. Un tabel întreg este, la urma urmei, o colecție de astfel de coloane cu nume.</p>
+</section>
+
+<!-- Actul 2: Decizii și repetiții -->
+<section class="screen" data-id="a2-predictie" data-act="2" data-act-nume="Decizii și repetiții" data-title="Decizii cu if" hidden>
+  <p class="eyebrow">Actul 2 · Decizii și repetiții</p>
+  <h2>Codul poate <mark>alege</mark></h2>
+  <p class="lede">Rândul cu <code>if</code> pune o întrebare. Dacă răspunsul e „da”, rândurile mutate spre dreapta se execută. Dacă nu, sunt sărite. Contribuția canalului Reclame a fost de -751,8 lei în săptămâna 5 și de 256,0 lei în săptămâna 1.</p>
+  <div class="ex" data-tip="alegere" data-id="a2-predictie">
+<script type="application/json">
+{"titlu":"Ce va afișa?","cod":"contributie = -751.8\nif contributie < 0:\n    print(\"pierdere\")\n\ncontributie = 256.0\nif contributie < 0:\n    print(\"pierdere\")","variante":["Nimic","„pierdere” o singură dată","„pierdere” de două ori","256.0"],"corect":1,"predictie":true,"rezultat":"pierdere","explicatie":"Prima întrebare are răspunsul „da”, a doua „nu”. Un if cu răspuns „nu” nu face nimic.","feedback":{"0":"Prima valoare e negativă. Răspunde la întrebarea if pentru ea.","2":"A doua valoare nu e sub zero. Se mai execută rândul pentru ea?","3":"print afișează doar ce i-ai cerut, iar în cod nu apare print(contributie)."}}
+</script></div>
+  <p class="lede dupa">Semnul <code>&lt;</code> compară. Rezultatul comparării este adevărat sau fals, valorile din Actul 1.</p>
+</section>
+
+<section class="screen" data-id="a2-pas" data-act="2" data-act-nume="Decizii și repetiții" data-title="Repetiții cu for" hidden>
+  <h2>O buclă face aceeași muncă de mai multe ori</h2>
+  <p class="lede">Cele patru săptămâni din octombrie, canalul Reclame. Rândul <code>for</code> ia pe rând fiecare valoare din listă, iar rândurile mutate spre dreapta se repetă pentru fiecare. Apasă „Următorul” și urmărește tabelul de variabile.</p>
+  <div class="ex" data-tip="pas" data-id="a2-pas">
+<script type="application/json">
+{"titlu":"Pas cu pas: adunăm contribuția","cod":["contributii = [-751.8, -1762.36, -2298.3, -2668.45]","total = 0","for contributie in contributii:","    total = total + contributie","print(total)"],
+"urma":[
+{"linie":0,"variabile":{"contributii":"[-751.8, -1762.36, -2298.3, -2668.45]"}},
+{"linie":1,"variabile":{"contributii":"[...]","total":0}},
+{"linie":2,"variabile":{"contributii":"[...]","total":0,"contributie":-751.8}},
+{"linie":3,"variabile":{"contributii":"[...]","total":-751.8,"contributie":-751.8}},
+{"linie":2,"variabile":{"contributii":"[...]","total":-751.8,"contributie":-1762.36}},
+{"linie":3,"variabile":{"contributii":"[...]","total":-2514.16,"contributie":-1762.36}},
+{"linie":2,"variabile":{"contributii":"[...]","total":-2514.16,"contributie":-2298.3}},
+{"linie":3,"variabile":{"contributii":"[...]","total":-4812.46,"contributie":-2298.3}},
+{"linie":2,"variabile":{"contributii":"[...]","total":-4812.46,"contributie":-2668.45}},
+{"linie":3,"variabile":{"contributii":"[...]","total":-7480.91,"contributie":-2668.45}},
+{"linie":4,"variabile":{"contributii":"[...]","total":-7480.91,"contributie":-2668.45},"iesire":"-7480.91"}
+]}
+</script></div>
+  <p class="lede dupa">Patru săptămâni de Reclame au pierdut împreună 7.480,91 lei. Bucla a făcut adunarea de patru ori, fără ca tu să scrii patru rânduri.</p>
+</section>
+
+<section class="screen" data-id="a2-gol" data-act="2" data-act-nume="Decizii și repetiții" data-title="if în buclă" hidden>
+  <h2>Decizie și repetiție, împreună</h2>
+  <p class="lede">Tabelul are 48 de rânduri: 12 săptămâni, 4 canale. Vrem să numărăm câte rânduri au contribuția sub zero. Completează comparația, apoi rulează codul.</p>
+  <div class="ex" data-tip="gol" data-id="a2-gol-completare">
+<script type="application/json">
+{"titlu":"Completează condiția","cod":"pierderi = 0\nfor contributie in df[\"contributie\"]:\n    if contributie ___ 0:\n        pierderi = pierderi + 1","piese":["<",">","==","!="],"goluri":[{"acceptate":["<"]}]}
+</script></div>
+  <div class="ex" data-tip="cod" data-id="a2-gol">
+<script type="application/json">
+{"titlu":"Rulează codul completat","enunt":"Rândurile de la început încarcă tabelul în df. Apasă Rulează.","cod":"import pandas as pd\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\n\npierderi = 0\nfor contributie in df[\"contributie\"]:\n    if contributie < 0:\n        pierderi = pierderi + 1\nprint(pierderi)","asteptat":"8","explicatie":"Opt săptămâni pe pierdere, și toate sunt la canalul Reclame."}
+</script></div>
+  <p class="lede dupa">Opt din 48 de rânduri, toate la Reclame. Nu toate canalele au problema, ci unul singur.</p>
+</section>
+
+<!-- Actul 3: Tabelul -->
+<section class="screen" data-id="a3-coloana" data-act="3" data-act-nume="Tabelul" data-title="Tabelul" hidden>
+  <p class="eyebrow">Actul 3 · Tabelul</p>
+  <h2>Un tabel are <mark>rânduri</mark> și <mark>coloane</mark></h2>
+  <p class="lede">În Python, tabelul din fișierul Cămării se numește <b>DataFrame</b>, iar noi îl vom ține în variabila <code>df</code>. Fiecare rând este o săptămână pe un canal, fiecare coloană un fel de cifră. Iată primele rânduri.</p>
+  <div class="ex" data-tip="click" data-id="a3-coloana">
+<script type="application/json">
+{"titlu":"Apasă pe coloana care spune cât rămâne după costuri","stil":"tabel","antet":["saptamana","canal","comenzi","venit","cost_marketing","contributie"],"randuri":[[1,"Căutare",60,9000,0,3210.0],[2,"Căutare",60,9000,0,3210.0],[3,"Căutare",61,9150,0,3263.5],[4,"Căutare",60,9000,0,3210.0]],"corect":"col5","feedback":"Nu această coloană. Caută cea care rămâne după ce scazi costurile."}
+</script></div>
+  <p class="lede dupa">Coloana <code>contributie</code> este chiar ce a mai rămas din venit după costurile de marketing și de livrare.</p>
+</section>
+
+<section class="screen" data-id="a3-celula" data-act="3" data-act-nume="Tabelul" data-title="O celulă" hidden>
+  <h2>Găsește celula care contează</h2>
+  <p class="lede">O singură cifră, la intersecția dintre un rând și o coloană, poate conta. Mai jos sunt cele opt săptămâni de după septembrie ale canalului Reclame.</p>
+  <div class="ex" data-tip="click" data-id="a3-celula">
+<script type="application/json">
+{"titlu":"Găsește cea mai slabă săptămână","stil":"tabel","antet":["saptamana","canal","comenzi","contributie"],"randuri":[[5,"Reclame",30,-751.8],[6,"Reclame",43,-1762.36],[7,"Reclame",54,-2298.3],[8,"Reclame",61,-2668.45],[9,"Reclame",68,-2938.6],[10,"Reclame",72,-2864.4],[11,"Reclame",74,-2827.3],[12,"Reclame",72,-2864.4]],"corect":"r4c3","feedback":"Nu aceasta. Cea mai slabă săptămână are cea mai mică contribuție, adică numărul cel mai negativ."}
+</script></div>
+  <p class="lede dupa">Săptămâna 9, Reclame: -2.938,60 lei. Comenzile urcă, dar contribuția nu a început încă să se întoarcă.</p>
+</section>
+
+<section class="screen" data-id="a3-selectie" data-act="3" data-act-nume="Tabelul" data-title="Selecția rândurilor" hidden>
+  <h2>Ceri tabelului doar rândurile care te interesează</h2>
+  <p class="lede">Nu vrei să citești 48 de rânduri. Alegi un canal și o lună, iar Python păstrează numai rândurile potrivite. Alege <b>Reclame</b> și <b>octombrie</b> și urmărește linia de cod care s-a format.</p>
+  <div class="ex" data-tip="constructor" data-id="a3-selectie">
+<script type="application/json">
+{"titlu":"Alege canalul și luna","liste":[{"nume":"canal","eticheta":"Canal","optiuni":["Căutare","Direct","Email","Reclame"]},{"nume":"luna","eticheta":"Luna","optiuni":["septembrie","octombrie","noiembrie"]}],"sablon":"df[(df[\"canal\"] == \"{canal}\") & (df[\"luna\"] == \"{luna}\")]","corect":{"canal":"Reclame","luna":"octombrie"},"enunt":"Alege Reclame și octombrie, apoi rulează.","explicatie":"Patru rânduri, patru săptămâni, toate cu contribuția negativă."}
+</script></div>
+  <p class="lede dupa">Condiția din interiorul parantezelor drepte este un filtru. Rândurile pentru care e adevărată rămân, restul dispar.</p>
+</section>
+
+<section class="screen" data-id="a3-gol-filtru" data-act="3" data-act-nume="Tabelul" data-title="Filtrul pe canal" hidden>
+  <h2>Scrie tu filtrul</h2>
+  <p class="lede">Vrem doar rândurile canalului Reclame. Este text, deci are nevoie de ghilimele, iar litera mare contează. Completează golul, apoi rulează.</p>
+  <div class="ex" data-tip="gol" data-id="a3-gol-filtru-completare">
+<script type="application/json">
+{"titlu":"Completează filtrul","cod":"df[df[\"canal\"] == ___]","piese":["\"Reclame\"","Reclame","\"reclame\""],"goluri":[{"acceptate":["\"Reclame\""]}]}
+</script></div>
+  <div class="ex" data-tip="cod" data-id="a3-gol-filtru">
+<script type="application/json">
+{"titlu":"Rulează filtrul","enunt":"Numărăm rândurile rămase.","cod":"import pandas as pd\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\n\nreclame = df[df[\"canal\"] == \"Reclame\"]\nprint(len(reclame))","asteptat":"12","explicatie":"Douăsprezece rânduri, câte unul pe săptămână."}
+</script></div>
+  <p class="lede dupa">Fără ghilimele, Python ar căuta o variabilă numită Reclame. Cu „reclame” scris mic, nu ar găsi niciun rând.</p>
+</section>
+
+<section class="screen" data-id="a3-gol-coloana" data-act="3" data-act-nume="Tabelul" data-title="O coloană nouă" hidden>
+  <h2>Din coloanele vechi faci una nouă</h2>
+  <p class="lede">Rata de conversie spune câte vizite se transformă în comenzi: comenzi împărțite la vizite, înmulțit cu 100. Completează numele coloanei, apoi rulează.</p>
+  <div class="ex" data-tip="gol" data-id="a3-gol-coloana-completare">
+<script type="application/json">
+{"titlu":"Completează formula","cod":"df[\"rata\"] = df[\"comenzi\"] / df[___] * 100","piese":["\"vizite\"","\"venit\"","vizite"],"goluri":[{"acceptate":["\"vizite\""]}]}
+</script></div>
+  <div class="ex" data-tip="cod" data-id="a3-gol-coloana">
+<script type="application/json">
+{"titlu":"Rulează formula","enunt":"Afișăm rata primului rând: săptămâna 1, Căutare.","cod":"import pandas as pd\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\n\ndf[\"rata\"] = df[\"comenzi\"] / df[\"vizite\"] * 100\nprint(round(df[\"rata\"][0], 2))","asteptat":"2.52","explicatie":"60 de comenzi din 2.380 de vizite: 2,52 la sută."}
+</script></div>
+  <p class="lede dupa">O singură linie a calculat rata pentru toate cele 48 de rânduri. Fără nicio buclă scrisă de mână.</p>
+</section>
+
+<section class="screen" data-id="a3-constructor" data-act="3" data-act-nume="Tabelul" data-title="Rezultatul lunii, din cod" hidden>
+  <h2>Cifrele din Lecția 1, regăsite în cod</h2>
+  <p class="lede">Grupezi rândurile după lună, iei coloana <code>contributie</code> și le aduni. Alege <b>luna</b>, <b>contributie</b> și <b>sum</b>, apoi rulează. Obții 28.088, 20.203,09 și 16.758,05 lei.</p>
+  <div class="ex" data-tip="constructor" data-id="a3-constructor">
+<script type="application/json">
+{"titlu":"Grupează și adună","corect":{"grupeaza":"luna","coloana":"contributie","operatie":"sum"},"enunt":"Rezultatul lunii este contribuția minus costurile fixe. Mai întâi contribuția pe lună.","explicatie":"Contribuția pe fiecare lună, adunată din toate canalele."}
+</script></div>
+  <p class="lede">Din contribuție se scad încă 10.000 lei costuri fixe pe lună. Rulează și pasul acesta.</p>
+  <div class="ex" data-tip="cod" data-id="a3-rezultat">
+<script type="application/json">
+{"titlu":"Scade costurile fixe","enunt":"Același calcul, cu scăderea costurilor fixe pentru fiecare lună.","cod":"import pandas as pd\ndf = pd.read_csv(\"date/camara_saptamanal.csv\")\n\npe_luna = df.groupby(\"luna\")[\"contributie\"].sum()\nfor luna, suma in pe_luna.items():\n    print(luna, round(suma - 10000, 2))","asteptat":"noiembrie 6758.05\noctombrie 10203.09\nseptembrie 18088.0","explicatie":"18.088 în septembrie și 6.758,05 în noiembrie: aceleași cifre ca în Lecția 1."}
+</script></div>
+  <p class="lede dupa">Aceleași cifre ca în Lecția 1, de data asta scoase de cod. Pe un tabel de un milion de rânduri, calculul ar arăta la fel.</p>
 </section>
 
 </main>

@@ -1,4 +1,6 @@
 import base64
+import json
+import re
 from pathlib import Path
 
 from playwright.sync_api import expect
@@ -8,6 +10,14 @@ from solutii import SABLON, SOLUTII, compune
 EM = chr(0x2014)
 EN = chr(0x2013)
 PAGINA = Path(__file__).resolve().parents[2] / "lectia-2"
+
+
+ECRANE_1 = [
+    "d-rol", "d-predictie",
+    "a1-glisor", "a1-cosuri", "a1-lista", "a1-dictionar",
+    "a2-predictie", "a2-pas", "a2-gol",
+    "a3-coloana", "a3-celula", "a3-selectie", "a3-gol-filtru", "a3-gol-coloana", "a3-constructor",
+]
 
 
 def ecran_vizibil(page):
@@ -43,7 +53,7 @@ def test_porneste_pe_primul_ecran_cu_un_singur_ecran_vizibil(page, site):
     page.goto(site)
     page.evaluate("localStorage.clear()")
     page.reload()
-    assert ecran_vizibil(page) == ["proba-1"]
+    assert ecran_vizibil(page) == [ECRANE_1[0]]
     assert page.locator("#bInapoi").is_disabled()
 
 
@@ -52,10 +62,14 @@ def test_revine_la_acelasi_ecran_dupa_reincarcare(page, site):
     page.evaluate("localStorage.clear()")
     page.reload()
     page.click("#bInainte")
-    page.click("#bInainte")
-    assert ecran_vizibil(page) == ["proba-3"]
+    assert ecran_vizibil(page) == [ECRANE_1[1]]
     page.reload()
-    assert ecran_vizibil(page) == ["proba-3"]
+    assert ecran_vizibil(page) == [ECRANE_1[1]]
+    page.keyboard.press("End")
+    ultimul = ecran_vizibil(page)
+    assert ultimul not in ([ECRANE_1[0]], [ECRANE_1[1]])
+    page.reload()
+    assert ecran_vizibil(page) == ultimul
     assert page.locator("#bInainte").is_disabled()
 
 
@@ -64,23 +78,23 @@ def test_sagetile_si_cuprinsul_schimba_ecranul(page, site):
     page.evaluate("localStorage.clear()")
     page.reload()
     page.keyboard.press("ArrowRight")
-    assert ecran_vizibil(page) == ["proba-2"]
+    assert ecran_vizibil(page) == [ECRANE_1[1]]
     page.keyboard.press("ArrowLeft")
-    assert ecran_vizibil(page) == ["proba-1"]
+    assert ecran_vizibil(page) == [ECRANE_1[0]]
     page.keyboard.press("End")
-    assert ecran_vizibil(page) == ["proba-3"]
+    assert ecran_vizibil(page) not in ([ECRANE_1[0]], [ECRANE_1[1]])
     page.keyboard.press("o")
     assert page.locator("#peste").is_visible()
-    page.click("#cuprins button[data-id='proba-2']")
+    page.click(f"#cuprins button[data-id='{ECRANE_1[1]}']")
     assert not page.locator("#peste").is_visible()
-    assert ecran_vizibil(page) == ["proba-2"]
+    assert ecran_vizibil(page) == [ECRANE_1[1]]
 
 
 def test_id_salvat_necunoscut_cade_pe_primul_ecran(page, site):
     page.goto(site)
     page.evaluate("localStorage.setItem('lectia2.v1', JSON.stringify({ecran: 'nu-exista'}))")
     page.reload()
-    assert ecran_vizibil(page) == ["proba-1"]
+    assert ecran_vizibil(page) == [ECRANE_1[0]]
 
 
 def test_stergerea_progresului_goleste_starea(page, site):
@@ -92,9 +106,9 @@ def test_stergerea_progresului_goleste_starea(page, site):
     assert page.evaluate("JSON.parse(localStorage.getItem('lectia2.v1')).rezolvate.a") is True
     page.click("#tMeniu")
     page.click("#bReset")
-    assert ecran_vizibil(page) == ["proba-1"]
+    assert ecran_vizibil(page) == [ECRANE_1[0]]
     salvat = page.evaluate("JSON.parse(localStorage.getItem('lectia2.v1'))")
-    assert salvat == {"ecran": "proba-1"}
+    assert salvat == {"ecran": ECRANE_1[0]}
     assert page.evaluate("window.lectia2.stare.ia('rezolvate')") is None
 
 
@@ -105,11 +119,11 @@ def test_porneste_si_navigheaza_cand_localstorage_arunca(page, site):
         "Object.defineProperty(window, 'localStorage', {get() { throw new DOMException('blocat', 'SecurityError'); }});"
     )
     page.goto(site)
-    assert ecran_vizibil(page) == ["proba-1"]
+    assert ecran_vizibil(page) == [ECRANE_1[0]]
     page.click("#bInainte")
-    assert ecran_vizibil(page) == ["proba-2"]
-    page.keyboard.press("ArrowRight")
-    assert ecran_vizibil(page) == ["proba-3"]
+    assert ecran_vizibil(page) == [ECRANE_1[1]]
+    page.keyboard.press("ArrowLeft")
+    assert ecran_vizibil(page) == [ECRANE_1[0]]
     assert erori == []
 
 
@@ -831,3 +845,89 @@ def test_functie_cu_config_stricat_este_marcata_ca_eroare(page, pagina_python):
     expect(ex).to_have_class("ex ex-eroare")
     expect(ex).to_contain_text("nu s-a putut încărca")
     assert page.locator("[data-id='t-functie'].montat").count() == 1
+
+
+# ---------- Lectia 2: deschiderea si actele 1 la 3 ----------
+
+
+def test_ecranele_exista_in_ordine(page, site):
+    page.goto(site)
+    acte = page.evaluate(
+        "[...document.querySelectorAll('main .screen')].map(s => [s.dataset.id, s.dataset.act, s.dataset.actNume])"
+    )
+    assert [a[0] for a in acte[: len(ECRANE_1)]] == ECRANE_1
+    nume_act = {"0": "Deschidere", "1": "Valori", "2": "Decizii și repetiții", "3": "Tabelul"}
+    prefix = {"d": "0", "a1": "1", "a2": "2", "a3": "3"}
+    for id_, act, nume in acte[: len(ECRANE_1)]:
+        assert act == prefix[id_.split("-")[0]], id_
+        assert nume == nume_act[act], id_
+
+
+def _rezolva(ex):
+    """Da raspunsul corect prin interfata, dupa configul exercitiului."""
+    tip = ex.get_attribute("data-tip")
+    cfg = json.loads(ex.locator("script[type='application/json']").text_content())
+    if tip == "alegere":
+        ex.locator(f".opt[data-i='{cfg['corect']}']").click()
+    elif tip == "glisor":
+        ex.locator("input[type=range]").first.fill("80")
+    elif tip == "cosuri":
+        for k, c in enumerate(cfg["cartonase"]):
+            ex.locator(f".carton[data-k='{k}']").click()
+            ex.locator(f".cos[data-cos='{c['cos']}']").click()
+        ex.locator(".ex-verifica").click()
+    elif tip == "click":
+        corect = cfg["corect"]
+        corect = corect[0] if isinstance(corect, list) else corect
+        ex.locator(f"[data-tinta='{corect}']").click()
+    elif tip == "gol":
+        for i, g in enumerate(cfg["goluri"]):
+            k = cfg["piese"].index(g["acceptate"][0])
+            ex.locator(f".piesa[data-k='{k}']").click()
+            ex.locator(f".gol[data-i='{i}']").click()
+        ex.locator(".ex-verifica").click()
+    elif tip == "pas":
+        urmator = ex.locator(".ex-urmator")
+        while urmator.is_enabled():
+            urmator.click()
+    elif tip == "constructor":
+        for nume, valoare in cfg["corect"].items():
+            ex.locator(f"select[data-nume='{nume}']").select_option(valoare)
+        ex.locator(".ex-ruleaza").click()
+    elif tip == "cod":
+        ex.locator(".ex-ruleaza").click()
+    else:
+        raise AssertionError(f"tip neacoperit: {tip}")
+    expect(ex).to_have_class(re.compile(r"\brezolvat\b"))
+
+
+def test_actele_1_3_se_pot_parcurge_cu_raspunsurile_corecte(page, site):
+    page.goto(site)
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    page.set_default_timeout(TIMP_PYTHON)
+    for id_ in ECRANE_1:
+        assert ecran_vizibil(page) == [id_]
+        ecran = page.locator(f"main .screen[data-id='{id_}']")
+        exercitii = ecran.locator(".ex[data-tip]")
+        for i in range(exercitii.count()):
+            _rezolva(exercitii.nth(i))
+        if id_ == "a2-gol":
+            expect(ecran.locator(".ex-stdout")).to_have_text("8")
+        if id_ == "a3-constructor":
+            text = ecran.locator(".ex-stdout").last.inner_text()
+            assert "18088.0" in text and "6758.05" in text and "10203.09" in text
+        if id_ != ECRANE_1[-1]:
+            page.click("#bInainte")
+    page.reload()
+    rezolvate = page.evaluate("Object.keys(window.lectia2.stare.ia('rezolvate', {}))")
+    assert "a3-constructor" in rezolvate and "a1-cosuri" in rezolvate
+
+
+def test_fiecare_ecran_de_exercitiu_are_cel_putin_unul(page, site):
+    page.goto(site)
+    nr = page.evaluate(
+        "[...document.querySelectorAll('main .screen')].map(s => s.querySelectorAll('.ex[data-tip]').length)"
+    )
+    assert nr[0] == 0  # d-rol
+    assert all(n >= 1 for n in nr[1 : len(ECRANE_1)])
