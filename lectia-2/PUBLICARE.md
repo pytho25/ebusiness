@@ -44,7 +44,7 @@ Presupunere de confirmat: publicarea se face prin Git Version Control din cPanel
 
 ## 4. Varianta B: încărcare manuală
 
-Urcă conținutul folderului `lectia-2/` (inclusiv `assets/`, `pachet/`, `date/`, `pachet.zip` și `index.html`), fără folderele `__pycache__` în folderul rădăcină al subdomeniului, prin File Manager sau SFTP. Fișierele `PUBLICARE.md` și `assets/js/package.json` pot rămâne sau lipsi, nu sunt folosite de pagină.
+Urcă conținutul folderului `lectia-2/` (inclusiv `assets/`, `pachet/`, `date/`, `pachet.zip` și `index.html`) în folderul rădăcină al subdomeniului, prin File Manager sau SFTP. Nu urca folderele `__pycache__`. Fișierele `PUBLICARE.md` și `assets/js/package.json` pot rămâne sau lipsi, nu sunt folosite de pagină.
 
 ## 5. Configurarea serverului
 
